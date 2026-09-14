@@ -376,6 +376,7 @@ GameObject:
   - component: {fileID: 4038889567112293126}
   - component: {fileID: 4038889567112293127}
   - component: {fileID: 4038889567112293124}
+  - component: {fileID: 3572559113519571297}
   m_Layer: 10
   m_Name: Creature
   m_TagString: Untagged
@@ -414,38 +415,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c78d1330113fa5b48945ef390de9ec23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseUnitType: 0
-  OnBaseUnitSelectedEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  OnBaseUnitDeselectedEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  canClick: 1
-  clickCircles:
-  - x: 0
-    y: 0
-    radius: 0.08
-  clickRectangles:
-  - x: 0
-    y: -0.31
-    width: 0.24
-    height: 0.42
-  isRefreshQtree: 1
-  selectionRectangle: {fileID: 7930540848110413738}
-  baseUnitInfo:
-    baseUnitName: Creature
-    baseUnitDescription: A small creature of nature. You can order him to do anything.
-    actionTypes: 
-  planet: {fileID: 0}
-  OnDestoryEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  spriteRenderers:
-  - {fileID: 4038889568555723748}
-  - {fileID: 7182738258016447686}
-  - {fileID: 1086937412410770347}
-  - {fileID: 4017590040709006726}
+  baseUnit: {fileID: 3572559113519571297}
   creatureState: 0
   animator: {fileID: 4038889567112293124}
   lastNormalizedTime: 0
@@ -522,6 +492,42 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &3572559113519571297
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4038889567112295673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb973cf566f335246a7cf3d8983e9121, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  baseUnitType: 0
+  OnBaseUnitSelectedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  OnBaseUnitDeselectedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  canClick: 1
+  clickCircles:
+  - x: 0
+    y: 0
+    radius: 0.12
+  - x: 0
+    y: -0.31
+    radius: 0.21
+  clickRectangles: []
+  selectionRectangle: {fileID: 7930540848110413738}
+  baseUnitInfo:
+    baseUnitName: 
+    baseUnitDescription: 
+    actionTypes: 
+  OnDestoryEvent:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &4038889568555723750
 GameObject:
   m_ObjectHideFlags: 0

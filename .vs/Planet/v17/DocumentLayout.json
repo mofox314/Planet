@@ -3,20 +3,80 @@
   "WorkspaceRootPath": "C:\\Users\\32781\\Planet\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|c:\\users\\32781\\planet\\assets\\placedobjectmaterial\\placedobject.shader||{3B902123-F8A7-4915-9F01-361F908088D0}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\placedobjectmaterial\\placedobject.shader||{3B902123-F8A7-4915-9F01-361F908088D0}"
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\damage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\damage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\placedobject.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\placedobject.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|c:\\users\\32781\\planet\\assets\\prefab\\building\\trebuchet\\projectile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\trebuchet\\projectile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\prefab\\building\\trebuchet\\trebuchet.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\trebuchet\\trebuchet.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\prefab\\building\\teslatower\\teslatower.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\teslatower\\teslatower.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\enemy\\enemymanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\enemy\\enemymanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\enemy\\bird.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\enemy\\bird.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\baseunit\\baseunit.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\baseunit\\baseunit.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\baseunit\\organism.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\baseunit\\organism.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\datastructure\\qtree\\qtreemanager.cs||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\datastructure\\qtree\\qtreemanager.cs||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\prefab\\building\\stone\\stone.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\stone\\stone.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\creature.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\creature.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\building.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\building.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\baseunitinfo\\baseunitinfopanel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\baseunitinfo\\baseunitinfopanel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\baseunitinfo\\actionbutton.cs||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\baseunitinfo\\actionbutton.cs||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\mousemanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\mousemanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\module\\billmodule.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\module\\billmodule.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\prefab\\building\\researchbench\\researchbench.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\researchbench\\researchbench.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\item.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\item.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\prefab\\building\\wood\\wood.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\wood\\wood.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\baseunitinfo\\baseunitinfo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\baseunitinfo\\baseunitinfo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\planet\\planet.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -25,30 +85,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\cell.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\cell.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\prefab\\building\\stone\\stone.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\stone\\stone.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\prefab\\building\\researchbench\\researchbench.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\researchbench\\researchbench.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\datastructure\\qtree\\qtreemanager.cs||{8B382828-6202-11D1-8870-0000F87579D2}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\datastructure\\qtree\\qtreemanager.cs||{8B382828-6202-11D1-8870-0000F87579D2}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|c:\\users\\32781\\planet\\assets\\prefab\\building\\trebuchet\\trebuchet.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\trebuchet\\trebuchet.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|c:\\users\\32781\\planet\\assets\\prefab\\building\\machinegunturret\\gunturret.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\machinegunturret\\gunturret.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\prefab\\building\\trebuchet\\projectile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\trebuchet\\projectile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\shader\\edgefade.shader||{3B902123-F8A7-4915-9F01-361F908088D0}",
@@ -67,10 +103,6 @@
       "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\planet\\watermodule.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\prefab\\building\\teslatower\\teslatower.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\teslatower\\teslatower.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\technologytree\\technologynode.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\technologytree\\technologynode.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -83,36 +115,12 @@
       "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\technologytree\\technologypanel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\enemy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\enemy.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\baseunit.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\baseunit.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\damage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\damage.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\prefab\\building\\wood\\wood.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\wood\\wood.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\ui\\uiline.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\ui\\uiline.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\taskmanager.cs||{8B382828-6202-11D1-8870-0000F87579D2}",
       "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\taskmanager.cs||{8B382828-6202-11D1-8870-0000F87579D2}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\baseunitinfo\\baseunitinfopanel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\baseunitinfo\\baseunitinfopanel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\mousemanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\mousemanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\navigationbar\\navigationbarmanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -135,12 +143,8 @@
       "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\prefab\\building\\wood\\sapling.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\module\\billmodule.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\module\\billmodule.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\baseunitinfo\\actionbutton.cs||{8B382828-6202-11D1-8870-0000F87579D2}",
-      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\baseunitinfo\\actionbutton.cs||{8B382828-6202-11D1-8870-0000F87579D2}"
+      "AbsoluteMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|C:\\Users\\32781\\Planet\\assets\\script\\planetrigidbody.cs||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{A395EA3E-FDD5-56D1-545C-8271DD864878}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\planetrigidbody.cs||{8B382828-6202-11D1-8870-0000F87579D2}"
     }
   ],
   "DocumentGroupContainers": [
@@ -150,38 +154,161 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "PlacedObject.cs",
-              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\PlacedObject.cs",
-              "RelativeDocumentMoniker": "Assets\\Script\\PlacedObject.cs",
-              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\PlacedObject.cs",
-              "RelativeToolTip": "Assets\\Script\\PlacedObject.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAD4AAAAIAAAAAAAAAA==",
+              "DocumentIndex": 0,
+              "Title": "Damage.cs",
+              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Damage.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\Damage.cs",
+              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\Damage.cs",
+              "RelativeToolTip": "Assets\\Script\\Damage.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwvw0AAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-06-07T07:24:50.646Z",
+              "WhenOpened": "2026-07-15T18:20:38.52Z",
               "IsPinned": true,
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "PlacedObject.shader",
-              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\PlacedObjectMaterial\\PlacedObject.shader",
-              "RelativeDocumentMoniker": "Assets\\PlacedObjectMaterial\\PlacedObject.shader",
-              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\PlacedObjectMaterial\\PlacedObject.shader",
-              "RelativeToolTip": "Assets\\PlacedObjectMaterial\\PlacedObject.shader",
-              "ViewState": "AgIAAHgAAAAAAAAAAAAQwKMAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002777|",
-              "WhenOpened": "2026-07-28T17:48:08.142Z",
-              "EditorCaption": ""
+              "DocumentIndex": 7,
+              "Title": "Organism.cs",
+              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnit\\Organism.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\BaseUnit\\Organism.cs",
+              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnit\\Organism.cs",
+              "RelativeToolTip": "Assets\\Script\\BaseUnit\\Organism.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-16T00:01:47.37Z"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "EnemyManager.cs",
+              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Enemy\\EnemyManager.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\Enemy\\EnemyManager.cs",
+              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\Enemy\\EnemyManager.cs",
+              "RelativeToolTip": "Assets\\Script\\Enemy\\EnemyManager.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwvx8AAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-16T01:01:47.845Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "BaseUnit.cs",
+              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnit\\BaseUnit.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\BaseUnit\\BaseUnit.cs",
+              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnit\\BaseUnit.cs",
+              "RelativeToolTip": "Assets\\Script\\BaseUnit\\BaseUnit.cs",
+              "ViewState": "AgIAAJwAAAAAAAAAAAAqwK8AAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-08-16T00:33:26.995Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "BaseUnitInfo.cs",
+              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnitInfo\\BaseUnitInfo.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\BaseUnitInfo\\BaseUnitInfo.cs",
+              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnitInfo\\BaseUnitInfo.cs",
+              "RelativeToolTip": "Assets\\Script\\BaseUnitInfo\\BaseUnitInfo.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAANAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-29T07:25:36.463Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "BaseUnitInfoPanel.cs",
+              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnitInfo\\BaseUnitInfoPanel.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\BaseUnitInfo\\BaseUnitInfoPanel.cs",
+              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnitInfo\\BaseUnitInfoPanel.cs",
+              "RelativeToolTip": "Assets\\Script\\BaseUnitInfo\\BaseUnitInfoPanel.cs",
+              "ViewState": "AgIAADgAAAAAAAAAAAAQwFMAAABOAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-13T13:37:39.864Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "MouseManager.cs",
+              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\MouseManager.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\MouseManager.cs",
+              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\MouseManager.cs",
+              "RelativeToolTip": "Assets\\Script\\MouseManager.cs",
+              "ViewState": "AgIAACIAAAAAAAAAAAA5wEEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-06-06T19:10:51.426Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "QtreeManager.cs",
+              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\DataStructure\\Qtree\\QtreeManager.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\DataStructure\\Qtree\\QtreeManager.cs",
+              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\DataStructure\\Qtree\\QtreeManager.cs",
+              "RelativeToolTip": "Assets\\Script\\DataStructure\\Qtree\\QtreeManager.cs",
+              "ViewState": "AgIAAMUAAAAAAAAAAAAmwNUAAAAbAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-20T12:57:56.126Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "Stone.cs",
+              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\Stone\\Stone.cs",
+              "RelativeDocumentMoniker": "Assets\\Prefab\\Building\\Stone\\Stone.cs",
+              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\Stone\\Stone.cs",
+              "RelativeToolTip": "Assets\\Prefab\\Building\\Stone\\Stone.cs",
+              "ViewState": "AgIAAA0AAAAAAAAAAAAxwDAAAABWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-15T14:10:19.199Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 35,
+              "Title": "PlanetRigidbody.cs",
+              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\PlanetRigidbody.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\PlanetRigidbody.cs",
+              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\PlanetRigidbody.cs",
+              "RelativeToolTip": "Assets\\Script\\PlanetRigidbody.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAADwvwAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-29T07:09:26.146Z"
             },
             {
               "$type": "Document",
               "DocumentIndex": 5,
+              "Title": "Bird.cs",
+              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Enemy\\Bird.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\Enemy\\Bird.cs",
+              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\Enemy\\Bird.cs",
+              "RelativeToolTip": "Assets\\Script\\Enemy\\Bird.cs",
+              "ViewState": "AgIAAEgAAAAAAAAAAAAUwF0AAABzAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-29T05:23:49.441Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "Item.cs",
+              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Item.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\Item.cs",
+              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\Item.cs",
+              "RelativeToolTip": "Assets\\Script\\Item.cs",
+              "ViewState": "AgIAACsAAAAAAAAAAAAYwDMAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-28T19:49:57.67Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
               "Title": "Cell.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Cell.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\Cell.cs",
@@ -189,25 +316,23 @@
               "RelativeToolTip": "Assets\\Script\\Cell.cs",
               "ViewState": "AgIAAFkAAAAAAAAAAAAkwIUAAAAWAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-06-06T09:14:46.565Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-06-06T09:14:46.565Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 10,
               "Title": "Creature.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Creature.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\Creature.cs",
               "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\Creature.cs",
               "RelativeToolTip": "Assets\\Script\\Creature.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAOcAAAAlAAAAAAAAAA==",
+              "ViewState": "AgIAAHMAAAAAAAAAAAAAwDABAAAlAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-06-07T18:05:10.54Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-06-07T18:05:10.54Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 24,
               "Title": "WaterModule.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Planet\\WaterModule.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\Planet\\WaterModule.cs",
@@ -219,58 +344,32 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "Stone.cs",
-              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\Stone\\Stone.cs",
-              "RelativeDocumentMoniker": "Assets\\Prefab\\Building\\Stone\\Stone.cs",
-              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\Stone\\Stone.cs",
-              "RelativeToolTip": "Assets\\Prefab\\Building\\Stone\\Stone.cs",
-              "ViewState": "AgIAACQAAAAAAAAAAAAIwDMAAAAKAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-07-15T14:10:19.199Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 15,
               "Title": "ResearchBench.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\ResearchBench\\ResearchBench.cs",
               "RelativeDocumentMoniker": "Assets\\Prefab\\Building\\ResearchBench\\ResearchBench.cs",
               "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\ResearchBench\\ResearchBench.cs",
               "RelativeToolTip": "Assets\\Prefab\\Building\\ResearchBench\\ResearchBench.cs",
-              "ViewState": "AgIAABsAAAAAAAAAAAAIwDkAAAAvAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAA6AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-07-12T17:05:01.554Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-07-12T17:05:01.554Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
-              "Title": "QtreeManager.cs",
-              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\DataStructure\\Qtree\\QtreeManager.cs",
-              "RelativeDocumentMoniker": "Assets\\Script\\DataStructure\\Qtree\\QtreeManager.cs",
-              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\DataStructure\\Qtree\\QtreeManager.cs",
-              "RelativeToolTip": "Assets\\Script\\DataStructure\\Qtree\\QtreeManager.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAANAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-07-20T12:57:56.126Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 1,
               "Title": "Projectile.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\Trebuchet\\Projectile.cs",
               "RelativeDocumentMoniker": "Assets\\Prefab\\Building\\Trebuchet\\Projectile.cs",
               "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\Trebuchet\\Projectile.cs",
               "RelativeToolTip": "Assets\\Prefab\\Building\\Trebuchet\\Projectile.cs",
-              "ViewState": "AgIAACgAAAAAAAAAAAAqwDIAAAALAAAAAAAAAA==",
+              "ViewState": "AgIAACoAAAAAAAAAAAAIwFcAAAB+AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-07-15T18:49:13.889Z"
+              "WhenOpened": "2026-07-15T18:49:13.889Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 21,
               "Title": "EdgeFade.shader",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Shader\\EdgeFade.shader",
               "RelativeDocumentMoniker": "Assets\\Shader\\EdgeFade.shader",
@@ -282,49 +381,19 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 22,
-              "Title": "Damage.cs",
-              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Damage.cs",
-              "RelativeDocumentMoniker": "Assets\\Script\\Damage.cs",
-              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\Damage.cs",
-              "RelativeToolTip": "Assets\\Script\\Damage.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAADwvwsAAAAEAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-07-15T18:20:38.52Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 2,
               "Title": "Trebuchet.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\Trebuchet\\Trebuchet.cs",
               "RelativeDocumentMoniker": "Assets\\Prefab\\Building\\Trebuchet\\Trebuchet.cs",
               "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\Trebuchet\\Trebuchet.cs",
               "RelativeToolTip": "Assets\\Prefab\\Building\\Trebuchet\\Trebuchet.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABoAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAABYAAAAAAAAAAAAAwB4AAAB6AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-07-27T13:58:19.108Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+              "WhenOpened": "2026-07-27T13:58:19.108Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
-              "Title": "GunTurret.cs",
-              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\MachineGunTurret\\GunTurret.cs",
-              "RelativeDocumentMoniker": "Assets\\Prefab\\Building\\MachineGunTurret\\GunTurret.cs",
-              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\MachineGunTurret\\GunTurret.cs",
-              "RelativeToolTip": "Assets\\Prefab\\Building\\MachineGunTurret\\GunTurret.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAABAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-07-27T11:41:18.748Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 23,
               "Title": "TechnologyManager.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\TechnologyTree\\TechnologyManager.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\TechnologyTree\\TechnologyManager.cs",
@@ -336,7 +405,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 25,
               "Title": "TechnologyNode.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\TechnologyTree\\TechnologyNode.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\TechnologyTree\\TechnologyNode.cs",
@@ -348,7 +417,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 19,
+              "DocumentIndex": 27,
               "Title": "TechnologyPanel.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\TechnologyTree\\TechnologyPanel.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\TechnologyTree\\TechnologyPanel.cs",
@@ -360,19 +429,19 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 3,
               "Title": "TeslaTower.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\TeslaTower\\TeslaTower.cs",
               "RelativeDocumentMoniker": "Assets\\Prefab\\Building\\TeslaTower\\TeslaTower.cs",
               "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\TeslaTower\\TeslaTower.cs",
               "RelativeToolTip": "Assets\\Prefab\\Building\\TeslaTower\\TeslaTower.cs",
-              "ViewState": "AgIAAA0AAAAAAAAAAAAUwBoAAAA0AAAAAAAAAA==",
+              "ViewState": "AgIAABsAAAAAAAAAAAAYwCkAAACEAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-07-20T12:21:44.746Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
+              "DocumentIndex": 26,
               "Title": "WarehouseModule.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Module\\WarehouseModule.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\Module\\WarehouseModule.cs",
@@ -384,19 +453,19 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 23,
+              "DocumentIndex": 17,
               "Title": "Wood.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\Wood\\Wood.cs",
               "RelativeDocumentMoniker": "Assets\\Prefab\\Building\\Wood\\Wood.cs",
               "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\Wood\\Wood.cs",
               "RelativeToolTip": "Assets\\Prefab\\Building\\Wood\\Wood.cs",
-              "ViewState": "AgIAABgAAAAAAAAAAAAAwFEAAAA6AAAAAAAAAA==",
+              "ViewState": "AgIAABAAAAAAAAAAAAAmwCIAAAAzAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-06-08T05:53:57.684Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 22,
               "Title": "PoolManager.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\PoolManager.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\PoolManager.cs",
@@ -408,55 +477,19 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
-              "Title": "Enemy.cs",
-              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Enemy.cs",
-              "RelativeDocumentMoniker": "Assets\\Script\\Enemy.cs",
-              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\Enemy.cs",
-              "RelativeToolTip": "Assets\\Script\\Enemy.cs",
-              "ViewState": "AgIAABcAAAAAAAAAAAAQwC4AAAAXAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-07-20T12:23:46.82Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 21,
-              "Title": "BaseUnit.cs",
-              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnit.cs",
-              "RelativeDocumentMoniker": "Assets\\Script\\BaseUnit.cs",
-              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnit.cs",
-              "RelativeToolTip": "Assets\\Script\\BaseUnit.cs",
-              "ViewState": "AgIAAGAAAAAAAAAAAAAgwHEAAAAVAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-07-13T13:37:52.347Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 26,
-              "Title": "BaseUnitInfoPanel.cs",
-              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnitInfo\\BaseUnitInfoPanel.cs",
-              "RelativeDocumentMoniker": "Assets\\Script\\BaseUnitInfo\\BaseUnitInfoPanel.cs",
-              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnitInfo\\BaseUnitInfoPanel.cs",
-              "RelativeToolTip": "Assets\\Script\\BaseUnitInfo\\BaseUnitInfoPanel.cs",
-              "ViewState": "AgIAAFsAAAAAAAAAAAAswGAAAAArAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-07-13T13:37:39.864Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 34,
+              "DocumentIndex": 12,
               "Title": "ActionButton.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnitInfo\\ActionButton.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\BaseUnitInfo\\ActionButton.cs",
               "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\BaseUnitInfo\\ActionButton.cs",
               "RelativeToolTip": "Assets\\Script\\BaseUnitInfo\\ActionButton.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAADwvwAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-07-13T11:41:47.601Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 25,
+              "DocumentIndex": 29,
               "Title": "TaskManager.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\TaskManager.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\TaskManager.cs",
@@ -468,7 +501,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 24,
+              "DocumentIndex": 28,
               "Title": "UILine.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\UI\\UILine.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\UI\\UILine.cs",
@@ -480,7 +513,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 28,
+              "DocumentIndex": 30,
               "Title": "NavigationBarManager.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\NavigationBar\\NavigationBarManager.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\NavigationBar\\NavigationBarManager.cs",
@@ -492,32 +525,19 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 33,
+              "DocumentIndex": 14,
               "Title": "BillModule.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Module\\BillModule.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\Module\\BillModule.cs",
               "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\Module\\BillModule.cs",
               "RelativeToolTip": "Assets\\Script\\Module\\BillModule.cs",
-              "ViewState": "AgIAABwAAAAAAAAAAAAywCsAAAAOAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACsAAAAOAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-06-08T03:55:52.357Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "Building.cs",
-              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Building.cs",
-              "RelativeDocumentMoniker": "Assets\\Script\\Building.cs",
-              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\Building.cs",
-              "RelativeToolTip": "Assets\\Script\\Building.cs",
-              "ViewState": "AgIAACMAAAAAAAAAAAAQwCkAAAAWAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-06-07T07:25:53.7Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 29,
+              "DocumentIndex": 31,
               "Title": "Garden.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\Garden\\Garden.cs",
               "RelativeDocumentMoniker": "Assets\\Prefab\\Building\\Garden\\Garden.cs",
@@ -529,7 +549,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 30,
+              "DocumentIndex": 32,
               "Title": "Armory.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\Armory\\Armory.cs",
               "RelativeDocumentMoniker": "Assets\\Prefab\\Building\\Armory\\Armory.cs",
@@ -541,19 +561,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 27,
-              "Title": "MouseManager.cs",
-              "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\MouseManager.cs",
-              "RelativeDocumentMoniker": "Assets\\Script\\MouseManager.cs",
-              "ToolTip": "C:\\Users\\32781\\Planet\\Assets\\Script\\MouseManager.cs",
-              "RelativeToolTip": "Assets\\Script\\MouseManager.cs",
-              "ViewState": "AgIAALoAAAAAAAAAAAAiwNAAAAA5AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-06-06T19:10:51.426Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 31,
+              "DocumentIndex": 33,
               "Title": "Sun.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Sun.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\Sun.cs",
@@ -565,7 +573,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 32,
+              "DocumentIndex": 34,
               "Title": "Sapling.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Prefab\\Building\\Wood\\Sapling.cs",
               "RelativeDocumentMoniker": "Assets\\Prefab\\Building\\Wood\\Sapling.cs",
@@ -577,7 +585,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 19,
               "Title": "Planet.cs",
               "DocumentMoniker": "C:\\Users\\32781\\Planet\\Assets\\Script\\Planet\\Planet.cs",
               "RelativeDocumentMoniker": "Assets\\Script\\Planet\\Planet.cs",
@@ -585,8 +593,7 @@
               "RelativeToolTip": "Assets\\Script\\Planet\\Planet.cs",
               "ViewState": "AgIAAAoBAAAAAAAAAAAqwB8BAAASAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-06-06T09:16:59.472Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-06-06T09:16:59.472Z"
             }
           ]
         }

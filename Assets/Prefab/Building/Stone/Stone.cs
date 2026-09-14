@@ -46,8 +46,8 @@ public class Stone : MonoBehaviour
     {
         stoneMineProgress = totalStoneMineProgress;
 
-        building.actionTypeToEvent[ActionType.MineStone].AddListener(StartMineStoneTask);
-        building.actionTypeToEvent[ActionType.CancelMineStone].AddListener(CancelMineStoneTask);
+        building.GetActionEvent(ActionType.MineStone).AddListener(StartMineStoneTask);
+        building.GetActionEvent(ActionType.CancelMineStone).AddListener(CancelMineStoneTask);
 
         //CheckFog();
     }
@@ -67,7 +67,7 @@ public class Stone : MonoBehaviour
             Item stoneItem = PoolManager.instance.InstantiateItem(mineralDictionary[mineralType].itemType);
             stoneItem.transform.position = transform.position + new Vector3(UnityEngine.Random.Range(-spawnItemRange / 2, spawnItemRange / 2), spawnItemHeight, 0);
 
-            stoneItem.ChangeLayer(stoneItem.gameObject, building.spriteRenderers[0].gameObject.layer);
+            stoneItem.ChangeLayer(stoneItem.gameObject, building.gameObject.layer);
         }
 
 

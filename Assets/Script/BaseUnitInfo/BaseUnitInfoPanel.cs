@@ -80,10 +80,8 @@ public class BaseUnitInfoPanel : MonoBehaviour
             case PlacedObject po:
                 SetPlacedObject(po);
                 break;
-            case Creature c:
-                SetCreature(c);
-                break;
         }
+        if (bu.name.Contains("Creature")) SetCreature(bu.GetComponent<Creature>());
 
     }
     public void ActivateActionButton(ActionType type)

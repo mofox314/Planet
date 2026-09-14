@@ -137,17 +137,14 @@ MonoBehaviour:
   canClick: 1
   clickCircles: []
   clickRectangles: []
-  isRefreshQtree: 1
   selectionRectangle: {fileID: 511035901349818147}
   baseUnitInfo:
     baseUnitName: Building
     baseUnitDescription: 
     actionTypes: 
-  planet: {fileID: 0}
   OnDestoryEvent:
     m_PersistentCalls:
       m_Calls: []
-  spriteRenderers: []
   buildingType: 0
   dots:
   - x: 0
@@ -209,7 +206,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

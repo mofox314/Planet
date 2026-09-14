@@ -48,18 +48,14 @@ public class Item : BaseUnit
     public bool isWeapon = false;
     public Task armTask;
 
-    public override void Awake()
+    public  void Awake()
     {
-        base.Awake();
-
         reserver = null;
         armTask = new Task(TaskType.MoveItem, new BaseUnit[] { this });
     }
     // Start is called before the first frame update
-    public override void Start()
+    public void Start()
     {
-        base.Start();
-
         planet = MouseManager.instance.planets[0];
 
         if (currentCell == null) return;
@@ -71,10 +67,8 @@ public class Item : BaseUnit
 
     // Update is called once per frame
     
-    public override void Update()
+    public void Update()
     {
-        base.Update();
-
         Vector3 dir = transform.position - planet.transform.position;
         float angle = Vector2.SignedAngle(Vector2.right, dir);
         float angleRad = angle * Mathf.Deg2Rad;
@@ -97,9 +91,8 @@ public class Item : BaseUnit
         }
     }
     
-    public override void LateUpdate()
+    public void LateUpdate()
     {
-        base.LateUpdate();
 
         isInAirLastFrame = isInAir;
 

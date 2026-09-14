@@ -63,6 +63,7 @@ public class MouseManager : MonoBehaviour
     public List<Planet> planets = new List<Planet>();
 
     public bool isPushIn = false;
+
     private void Awake()
     {
         instance = this;
@@ -178,6 +179,12 @@ public class MouseManager : MonoBehaviour
                 }
                 */
             }
+        }
+
+        if (Input.GetMouseButtonDown(0) && (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject()))
+        {
+            foreach (var bu in QtreeManager.instance.baseUnits) if (Vector2.SqrMagnitude(bu.transform.position - mousePos) < 20f) bu.MouseClickCheck();
+            foreach (var bu in QtreeManager.instance.stillBaseUnits) if (Vector2.SqrMagnitude(bu.transform.position - mousePos) < 20f) bu.MouseClickCheck();
         }
     }
     public void LateUpdate()

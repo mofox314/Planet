@@ -14,6 +14,8 @@ public enum ActionType
     CancelBuild,
     Research,
     CancelResearch,
+    Demolish,
+    CancelDemolish,
 }
 public class ActionButton : MonoBehaviour
 {
@@ -22,6 +24,6 @@ public class ActionButton : MonoBehaviour
 
     public void PressButton()
     {
-        MouseManager.instance.baseUnit.actionTypeToEvent[actionType].Invoke();
+        MouseManager.instance.baseUnit.GetActionEvent(actionType).Invoke();
     }
 }

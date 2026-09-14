@@ -16,8 +16,8 @@ public class ResearchBench : MonoBehaviour
         TechnologyManager.instance.startResearchEvent.AddListener(StartResearchTask);
         TechnologyManager.instance.cancelResearchEvent.AddListener(CancelResearchTask);
 
-        building.actionTypeToEvent[ActionType.Research].AddListener(StartResearchButton);
-        building.actionTypeToEvent[ActionType.CancelResearch].AddListener(CancelResearchButton);
+        building.GetActionEvent(ActionType.Research).AddListener(StartResearchButton);
+        building.GetActionEvent(ActionType.CancelResearch).AddListener(CancelResearchButton);
     }
     public void StartResearchButton()
     {

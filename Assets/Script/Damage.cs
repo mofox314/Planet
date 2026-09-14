@@ -6,8 +6,10 @@ public enum DamageType
 {
 
 }
-public class Damage 
+public class Damage
 {
+    public int basicDamage;
 
-    
+    public DamageType damageType;
+
 }

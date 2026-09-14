@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class Bird : MonoBehaviour
 {
-    public Enemy enemy;
+    public Organism enemy;
     public PlanetRigidbody rb;
 
     public Bird predecessor;
@@ -32,7 +32,7 @@ public class Bird : MonoBehaviour
 
     private void Awake()
     {
-        enemy = GetComponent<Enemy>();
+        enemy = GetComponent<Organism>();
         rb = GetComponent<PlanetRigidbody>();
 
     }
@@ -58,7 +58,7 @@ public class Bird : MonoBehaviour
             if (target != null)
             {
                 hasWaypoint = false;
-                rb.velocity += acceleration * (target.transform.position - transform.position).normalized;
+                rb.velocity += acceleration * (target.transform.position - transform.position).normalized * TimeManager.timeScale;
                 if (rb.velocity.magnitude > maxSpeed) rb.velocity = rb.velocity.normalized * maxSpeed;
 
             }
@@ -68,7 +68,7 @@ public class Bird : MonoBehaviour
                 {
                     Vector3 gravityUp = (transform.position - enemy.planet.transform.position).normalized;
 
-                    currentWaypointTolerance += toleranceIncreasePerSecond * Time.deltaTime;
+                    currentWaypointTolerance += toleranceIncreasePerSecond * TimeManager.deltaTime;
 
                     if (!hasWaypoint || Vector3.Distance(transform.position, currentWaypoint) < currentWaypointTolerance)
                     {
@@ -91,7 +91,7 @@ public class Bird : MonoBehaviour
                 }
             }
             List<BaseUnit> collidingBaseUnits = QtreeManager.instance.FindTargets(transform.position, collisionRadius);
-            for (int i = collidingBaseUnits.Count - 1; i >= 0; i--) if (collidingBaseUnits[i].GetComponent<Enemy>() != null) collidingBaseUnits.RemoveAt(i);
+            for (int i = collidingBaseUnits.Count - 1; i >= 0; i--) if (collidingBaseUnits[i].GetComponent<Organism>() != null) collidingBaseUnits.RemoveAt(i);
             if (collidingBaseUnits.Count > 1)
             {
                 hasWaypoint = false;
@@ -99,7 +99,7 @@ public class Bird : MonoBehaviour
                 Vector3 v = rb.velocity;
                 Vector3 perpendicular = (Random.value < 0.5f) ? new Vector2(v.y, -v.x) : new Vector2(-v.y, v.x);
                 rb.velocity += perpendicular.normalized * 0.5f;
-                transform.position += rb.velocity * Time.deltaTime;
+                transform.position += rb.velocity * TimeManager.deltaTime;
             }
 
             Cell belowCell = null;
@@ -112,7 +112,7 @@ public class Bird : MonoBehaviour
                 Vector3 v = rb.velocity;
                 Vector3 perpendicular = (Random.value < 0.5f) ? new Vector2(v.y, -v.x) : new Vector2(-v.y, v.x);
                 rb.velocity += perpendicular.normalized * 0.5f;
-                transform.position += rb.velocity * Time.deltaTime;
+                transform.position += rb.velocity * TimeManager.deltaTime;
             }
 
             Vector2 dir = rb.velocity;

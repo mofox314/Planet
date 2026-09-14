@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEditor;
 using UnityEngine;
 
 
@@ -34,9 +33,28 @@ public class GameObjectList
 [System.Serializable]
 public class ProfessionShowItemDictionary : SerializableDictionary<ProfessionType, GameObjectList> { }
 
-public class Creature : BaseUnit
+public class Creature : MonoBehaviour
 {
-    [Header("Creature")]
+    public BaseUnit baseUnit;
+    Planet _planet;
+    private Planet planet
+    {
+        get
+        {
+            if (_planet == null)
+                _planet = MouseManager.instance.planets[0];
+            return _planet;
+        }
+        set { _planet = value; }
+    }
+    public Cell currentCell
+    {
+        get
+        {
+            if (planet == null) return null;
+            return planet.PosToCell(transform.position);
+        }
+    }
 
     public CreatureState creatureState;
     public Animator animator;
@@ -109,19 +127,14 @@ public class Creature : BaseUnit
     public RestPoint restPoint;
 
     public GameObject sleepTip;
-    public override void Awake()
+    public void Awake()
     {
-        base.Awake();
-
         task = new Task(TaskType.None, new BaseUnit[0]);
 
         lastVerticalVelocity = -float.MaxValue;
     }
-    public override void Start()
+    public void Start()
     {
-        base.Start();
-
-        QtreeManager.instance.AddBaseUnit(this);
 
         planet = MouseManager.instance.planets[0];
         lastCurrentCell = currentCell;
@@ -136,9 +149,8 @@ public class Creature : BaseUnit
 
         //AddForce(new Vector2(10, 10f));
     }
-    public override void Update()
+    public void Update()
     {
-        base.Update();
         //Debug.Log(planet.CellRadiusFromDistance(Vector2.Distance(transform.position, planet.transform.position)) + " " + currentCell.radiusIdx);
         //Debug.Log(currentCell.radiusIdx + " " + currentCell.angleIdx + " " + lastCurrentCell.radiusIdx + " " + lastCurrentCell.angleIdx);
 
@@ -170,7 +182,7 @@ public class Creature : BaseUnit
                     {
                         isChangeLayerAtVertex = false;
                         lastVerticalVelocity = -float.MaxValue;
-                        ChangeLayer(gameObject, LayerMask.NameToLayer((1 - currentCell.layerIdx).ToString()));
+                        baseUnit. ChangeLayer(gameObject, LayerMask.NameToLayer((1 - currentCell.layerIdx).ToString()));
                         transform.position = new Vector3(transform.position.x, transform.position.y, 1 - currentCell.layerIdx);
 
                     }
@@ -290,7 +302,7 @@ public class Creature : BaseUnit
                             lastCurrentCell = path[0];
                             path.RemoveAt(0);
 
-                            ChangeLayer(gameObject, LayerMask.NameToLayer(lastCurrentCell.layerIdx.ToString()));
+                            baseUnit.ChangeLayer(gameObject, LayerMask.NameToLayer(lastCurrentCell.layerIdx.ToString()));
                         }
                         else transform.position += transform.forward * step * Mathf.Sign(distanceDiff);
                     }
@@ -334,22 +346,6 @@ public class Creature : BaseUnit
                         CancelTask();
                     }
                 }
-                /*
-                if (path.Count == 1 && path[0].radiusIdx == lastCurrentCell.radiusIdx)
-                {
-                    float step = walkSpeed / (polarCoord.r * planet.cellHeight) * TimeManager.deltaTime * Mathf.Rad2Deg;
-                    //float targetAngle = polarCoord.a * planet.cellIntervalAngle + idleWalkAngleOffset;
-                    float targetAngle = path[0].angleIdx * planet.cellIntervalAngle + walkAngleOffset;
-                    float angleDiff = Mathf.DeltaAngle(targetAngle, currentAngle);
-                    if (Mathf.Abs(angleDiff) <= step)
-                    {
-                        transform.RotateAround(planet.transform.position, Vector3.forward, angleDiff);
-                        lastCurrentCell = path[0];
-                        path.RemoveAt(0);
-                    }
-                    else transform.RotateAround(planet.transform.position, Vector3.forward, step * -Mathf.Sign(angleDiff));
-                }
-                */
                 if (path.Count == 0)
                 {
 
@@ -476,19 +472,6 @@ public class Creature : BaseUnit
 
                 }
                 break;
-            case CreatureState.CutTree:
-                /*
-                AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
-                float current = stateInfo.normalizedTime % 1f;
-                Debug.Log(current + " " + lastNormalizedTime);
-                if (lastNormalizedTime > current && lastNormalizedTime - current < 0.9f)
-                {
-                    wood.CutTree(processPerCutTree);
-                }
-
-                lastNormalizedTime = current;
-                */
-                break;
 
         }
 
@@ -563,12 +546,10 @@ public class Creature : BaseUnit
     }
     public void RefreshBaseUnitInfoPanel()
     {
-        if (MouseManager.instance.baseUnit == this) MouseManager.instance.baseUnitInfoPanel.SetBaseUnitInfoPanel(this);
+        if (MouseManager.instance.baseUnit == this) MouseManager.instance.baseUnitInfoPanel.SetBaseUnitInfoPanel(baseUnit);
     }
-    public override void LateUpdate()
+    public void LateUpdate()
     {
-        base.LateUpdate();
-
         isSettingTask = false;
     }
     public void ChangeCreatureState(CreatureState cs)
@@ -894,13 +875,6 @@ public class Creature : BaseUnit
             reservedItem = null;
         }
     }
-    public override void DestoryBaseUnit()
-    {
-        QtreeManager.instance.baseUnits.Remove(this);
-
-        base.DestoryBaseUnit();
-
-    }
     public List<Cell> PathToClosetItem(List<ItemType> itemTypes, List<WarehouseModule> warehouseModules, out Item itm, out WarehouseModule wh)
     {
         List<Cell> result = null;
@@ -1056,10 +1030,8 @@ public class Creature : BaseUnit
         velocity += force;
     }
 
-    public override void OnDrawGizmos()
+    public void OnDrawGizmos()
     {
-        base.OnDrawGizmos();
-
         Gizmos.color = Color.red;
         Gizmos.DrawLine(transform.position, transform.position - new Vector3(0, creatureHeight));
     }

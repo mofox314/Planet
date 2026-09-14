@@ -9,11 +9,6 @@ public class PlanetRigidbody : MonoBehaviour
     public float gravity = 9.8f;
     public Vector3 velocity;
 
-    // Start is called before the first frame update
-    private void Awake()
-    {
-
-    }
     void Start()
     {
         planet = MouseManager.instance.planets[0];

@@ -69,7 +69,7 @@ public class Projectile : MonoBehaviour
         {
             if (lastFrameCollidingBaseUnits.Contains(baseUnit)) continue;
             lastFrameCollidingBaseUnits.Add(baseUnit);
-            baseUnit.TakeDamage(0, transform.position);
+            //baseUnit.TakeDamage(0, transform.position);
 
             if (isExplosion) Explode();
         }
@@ -85,7 +85,7 @@ public class Projectile : MonoBehaviour
     {
         if (homingTarget == null)
         {
-            List<BaseUnit> targetsInRange = QtreeManager.instance.FindTargets(transform.position, homingRange, typeof(Enemy));
+            List<BaseUnit> targetsInRange = QtreeManager.instance.FindTargets(transform.position, homingRange, typeof(Organism));
             if (targetsInRange.Count > 0)
             {
                 homingTarget = targetsInRange[0];

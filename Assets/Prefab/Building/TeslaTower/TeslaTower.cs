@@ -24,7 +24,7 @@ public class TeslaTower : MonoBehaviour
         attackIntervalTimer += Time.deltaTime;
         if (attackIntervalTimer > attackInterval)
         {
-            target = QtreeManager.instance.FindClosestTarget(center.position, attackRange, typeof(Enemy));
+            target = QtreeManager.instance.FindClosestTarget(center.position, attackRange, typeof(Organism));
             if (target != null)
             {
                 Fire();
@@ -39,7 +39,7 @@ public class TeslaTower : MonoBehaviour
         building.ChangeLayer(lighting.gameObject, gameObject.layer);
         target.TakeDamage(damage);
 
-        List<BaseUnit> chainTargets = QtreeManager.instance.FindTargets(target.transform.position, chainAttackRange, typeof(Enemy), new List<BaseUnit>() { target });
+        List<BaseUnit> chainTargets = QtreeManager.instance.FindTargets(target.transform.position, chainAttackRange, typeof(Organism), new List<BaseUnit>() { target });
         if (chainTargets.Count > 0)
         {
             lighting = Instantiate(lightingPrefab);

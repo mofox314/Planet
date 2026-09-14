@@ -32,8 +32,8 @@ public class Wood : MonoBehaviour
     // Start is called before the first frame update
     public void Start()
     {
-        building.actionTypeToEvent[ActionType.CutTree].AddListener(StartCutTreeTask);
-        building.actionTypeToEvent[ActionType.CancelCutTree].AddListener(CancelCutTreeTask);
+        building.GetActionEvent(ActionType.CutTree).AddListener(StartCutTreeTask);
+        building.GetActionEvent(ActionType.CancelCutTree).AddListener(CancelCutTreeTask);
 
     }
 
@@ -63,7 +63,7 @@ public class Wood : MonoBehaviour
                 + Random.Range(-spawnItemWidthRange / 2, spawnItemWidthRange / 2) * transform.right
                 + Random.Range(-spawnItemHeightRange / 2, spawnItemHeightRange / 2) * transform.up;
 
-            woodItem.ChangeLayer(woodItem.gameObject, building.spriteRenderers[0].gameObject.layer);
+            woodItem.ChangeLayer(woodItem.gameObject, building.gameObject.layer);
         }
 
         OnCuttedDownEvent.Invoke(this);

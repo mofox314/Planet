@@ -220,17 +220,14 @@ MonoBehaviour:
   canClick: 1
   clickCircles: []
   clickRectangles: []
-  isRefreshQtree: 1
   selectionRectangle: {fileID: 3406959329679705299}
   baseUnitInfo:
     baseUnitName: 
     baseUnitDescription: 
-    actionTypes: 05000000
-  planet: {fileID: 0}
+    actionTypes: 0500000008000000
   OnDestoryEvent:
     m_PersistentCalls:
       m_Calls: []
-  spriteRenderers: []
   dots:
   - x: 0
     y: 0
