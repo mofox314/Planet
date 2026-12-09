@@ -56,18 +56,23 @@ public class BillModule : MonoBehaviour
     }
     public void Craft(float p)
     {
-        billInfos[0].Craft(p);
-        if (billInfos[0].craftProcess >= 3)
+        BillInfo billInfo = billInfos[0];
+        billInfo.Craft(p);
+        if (true)//billInfo.craftProcess >= 3)
         {
-            Item item = PoolManager.instance.InstantiateItem(billInfos[0].itemRecipe.itemType);
+            Item item = PoolManager.instance.InstantiateItem(billInfo.itemRecipe.itemType);
             item.transform.position = spawnItemPos.position;
             item.ChangeLayer(item.gameObject, gameObject.layer);
 
-            warehouseModule.RemoveItemsDirectly(new Dictionary<ItemType, int>(billInfos[0].itemRecipe.itemTypeToNumberDictionary));
-            billInfos.RemoveAt(0);
+            warehouseModule.RemoveItemsDirectly(new Dictionary<ItemType, int>(billInfo.itemRecipe.itemTypeToNumberDictionary));
             MouseManager.instance.billInfoPanel.RefreshShownValue();
-            //warehouseModule.ClearNeededItems();
-            CancelCraftTask();
+
+            if (true)//billInfo.itemCount <= 0)
+            {
+                billInfos.RemoveAt(0);
+                //warehouseModule.ClearNeededItems();
+                CancelCraftTask();
+            }
 
             if (billInfos.Count > 0)
             {

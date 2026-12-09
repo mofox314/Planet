@@ -7,6 +7,7 @@ public class OptionDataItem : MonoBehaviour
     public CustomDropdown dropdown;
 
     public ItemRecipe itemRecipe;
+
     public Text text;
     public Image image;
 
@@ -21,4 +22,5 @@ public class OptionDataItem : MonoBehaviour
         dropdown.OnOptionItemClickedEvent.Invoke(itemRecipe);
         //Debug.Log(text.text);
     }
+
 }
