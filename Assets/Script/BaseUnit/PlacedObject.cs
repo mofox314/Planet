@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 [System.Serializable]
@@ -17,7 +18,7 @@ public class ItemTypeToNumberDictionary : SerializableDictionary<ItemType, int>
     }
     public ItemTypeToNumberDictionary() { }
 }
-public class PlacedObject : BaseUnit
+public class PlacedObject : Demolishable
 {
     public List<Dot> dots = new List<Dot>() { new Dot(0, 0, 0) };
 
@@ -34,14 +35,14 @@ public class PlacedObject : BaseUnit
     public Dictionary<Item, Task> itemToTask = new Dictionary<Item, Task>();
 
     public Building buildingPrefab;
+    public Material demolishMaterial;
 
     public Task task = null;
 
-    [HideInInspector]
-    public float totalItemNumber;
+    public int totalItemNumber => requiredItemTypeToNumber.Values.Sum();
+    public int workRequired => totalItemNumber * WorkPerMaterial;
     [HideInInspector]
     public float itemNumber;
-    public float totalBuildingProgress;
     [HideInInspector]
     public float buildingProgress;
 
@@ -49,6 +50,7 @@ public class PlacedObject : BaseUnit
     public MaterialPropertyBlock mpb;
 
     public GameObject buildTip;
+    private Material constructionMaterial;
 
     public void Awake()
     {
@@ -56,8 +58,10 @@ public class PlacedObject : BaseUnit
         //Debug.Log(baseUnitInfo.actionTypes.Count);
         GetActionEvent(ActionType.CancelBuild).AddListener(CancelTaskButton);
         GetActionEvent(ActionType.Build).AddListener(StartTaskButton);
+        constructionMaterial = spriteRenderer.sharedMaterial;
 
         clickCircles = buildingPrefab.clickCircles;
+        if (clickRectangles.Count == 0) clickRectangles = buildingPrefab.clickRectangles;
         dots = buildingPrefab.dots;
 
         mpb = new MaterialPropertyBlock();
@@ -68,22 +72,9 @@ public class PlacedObject : BaseUnit
 
         foreach (var itemNode in requiredItemTypeToNumber)
         {
-            totalItemNumber += requiredItemTypeToNumber[itemNode.Key];
             requiredItemTypes.Add(itemNode.Key);
             itemTypeToNumber[itemNode.Key] = 0;
         }
-        //totalBuildingProgress = 0;
-        /*
-        foreach (var itemNode in itemNodes)
-        {
-            requiredItemTypeToNumber[itemNode.itemType] = itemNode.number;
-            itemTypeToNumber[itemNode.itemType] = 0;
-            requiredItemTypes.Add(itemNode.itemType);
-
-            //totalBuildingProgress += itemNode.number;
-            totalItemNumber += itemNode.number;
-        }
-        */
         canClick = false;
 
         //Debug.Log(baseUnitInfo.actionTypes.Count);
@@ -91,39 +82,35 @@ public class PlacedObject : BaseUnit
     public void SetPlacedObject(Cell cell)
     {
         canClick = true;
+        transform.position = cell.position;
 
-        foreach (Dot d in dots)
+        foreach (Cell occupied in GetFootprint(cell)) occupied.placedObject = this;
+        transform.localScale = new Vector3(planet.CellScale(cell.radiusIdx), 1, 1);
+        MouseManager.instance.placedObject = null;
+        if (totalItemNumber == 0)
         {
-            int radiusIdx = d.y + cell.radiusIdx, angleIdx = -d.x + cell.angleIdx, layerIdx = -d.z + cell.layerIdx;
-            if (radiusIdx >= cell.planet.innerRadius && radiusIdx < cell.planet.outerRadius)
-            {
-                int temp = Mathf.RoundToInt(360f / cell.planet.cellIntervalAngle);
-                if (angleIdx < 0) angleIdx += temp;
-                if (angleIdx >= temp) angleIdx -= temp;
-                Cell processingCell = cell.planet.grid[radiusIdx, angleIdx, layerIdx];
-                processingCell.placedObject = this;
-            }
+            SetBuilding(true);
+            return;
         }
-        //building = Instantiate(buildingPrefab, transform.position, transform.rotation);
 
-
-        //building.SetBuilding(cell, dots, standDots);
-        //Destroy(gameObject);
+        EnableDemolition(demolishMaterial, new[] { spriteRenderer });
         buildTip.SetActive(true);
 
         if (IsItemAvailable()) StartMoveItemTask();
         else CancelMoveItemTask();
 
-        MouseManager.instance.placedObject = null;
+        MouseManager.instance.placedBlueprints.Add(this);
         MouseManager.instance.SelectBaseUnit(this);
-
-        transform.localScale = new Vector3(1 + (cell.radiusIdx - planet.surfaceRadius) * planet.cellSizeCorrection, 1, 1);
+    }
+    private void OnDisable()
+    {
+        if (canClick && MouseManager.instance != null) MouseManager.instance.placedBlueprints.Remove(this);
     }
     public void StartMoveItemTask()
     {
         task = new Task(TaskType.MoveItem, new BaseUnit[] { this });
         TaskManager.instance.AddTaskWithoutCreatureFindTask(task);
-        TaskManager.instance.isCreatureFindTaskFrame = true;
+        TaskManager.instance.RequestTaskSearch();
         planet.ItemHitGroundEvent.RemoveListener(ItemHitGround);
     }
     public void CancelMoveItemTask()
@@ -136,7 +123,7 @@ public class PlacedObject : BaseUnit
     {
         task = new Task(TaskType.Build, new BaseUnit[] { this });
         TaskManager.instance.AddTaskWithoutCreatureFindTask(task);
-        TaskManager.instance.isCreatureFindTaskFrame = true;
+        TaskManager.instance.RequestTaskSearch();
     }
     public void CancelBuildTask()
     {
@@ -145,6 +132,10 @@ public class PlacedObject : BaseUnit
     }
     public void StartTaskButton()
     {
+        if (isDemolishing) return;
+        ResetDemolitionMaterials();
+        spriteRenderer.sharedMaterial = constructionMaterial;
+
         AddActionType(this, ActionType.CancelBuild);
         RemoveActionType(this, ActionType.Build);
 
@@ -159,6 +150,7 @@ public class PlacedObject : BaseUnit
         }
 
         buildTip.SetActive(true);
+        RefreshBaseUnitInfoPanel();
     }
     public void CancelTaskButton()
     {
@@ -196,22 +188,98 @@ public class PlacedObject : BaseUnit
     }
     public override void DestoryBaseUnit()
     {
-        planet.ItemHitGroundEvent.RemoveListener(ItemHitGround);
+        StopDemolition();
+        StopBuildWork();
 
-        foreach (Dot d in dots)
+        foreach (Cell occupied in GetFootprint(currentCell))
         {
-            int radiusIdx = d.y + currentCell.radiusIdx, angleIdx = -d.x + currentCell.angleIdx, layerIdx = -d.z + currentCell.layerIdx;
-            if (radiusIdx >= currentCell.planet.innerRadius && radiusIdx < currentCell.planet.outerRadius)
-            {
-                int temp = Mathf.RoundToInt(360f / currentCell.planet.cellIntervalAngle);
-                if (angleIdx < 0) angleIdx += temp;
-                if (angleIdx >= temp) angleIdx -= temp;
-                Cell processingCell = currentCell.planet.grid[radiusIdx, angleIdx, layerIdx];
-                processingCell.placedObject = null;
-            }
+            if (occupied.placedObject == this) occupied.placedObject = null;
         }
 
         base.DestoryBaseUnit();
+    }
+
+    private IEnumerable<Cell> GetFootprint(Cell anchor)
+    {
+        if (anchor == null) yield break;
+
+        Planet map = anchor.planet;
+        foreach (Dot dot in dots)
+        {
+            int radius = anchor.radiusIdx + dot.y;
+            int layer = anchor.layerIdx - dot.z;
+            if (radius < map.innerRadius || radius >= map.outerRadius || layer < 0 || layer >= map.LayerCount) continue;
+            int angle = (anchor.angleIdx - dot.x) % map.circleCellNumber;
+            if (angle < 0) angle += map.circleCellNumber;
+            Cell occupied = map.grid[radius, angle, layer];
+            if (occupied != null) yield return occupied;
+        }
+    }
+
+    public List<Cell> FindConstructionPath(Cell start, out Cell targetCell,
+        System.Func<Cell, ICollection<Cell>, List<Cell>> findPath)
+    {
+        targetCell = null;
+        if (start == null) return null;
+
+        Dictionary<Cell, Cell> targetsByStand = new Dictionary<Cell, Cell>();
+        foreach (Cell occupied in GetFootprint(currentCell))
+        {
+            if (occupied.placedObject != this) continue;
+            if (occupied.building?.isBlock != true && occupied.neighbourCellNodes[1].cell?.canStand == true)
+                targetsByStand[occupied] = occupied;
+
+            // Angular neighbors share a side on the same radial row.
+            for (int side = 2; side <= 3; side++)
+            {
+                Cell stand = occupied.neighbourCellNodes[side].cell;
+                if (stand == null || stand.placedObject == this || stand.building?.isBlock == true ||
+                    stand.neighbourCellNodes[1].cell?.canStand != true) continue;
+
+                if (!targetsByStand.ContainsKey(stand)) targetsByStand.Add(stand, occupied);
+            }
+        }
+
+        List<Cell> path = findPath(start, targetsByStand.Keys);
+        if (path != null) targetCell = targetsByStand[path[path.Count - 1]];
+        return path;
+    }
+
+    protected override bool demolishImmediately => buildingProgress <= 0f;
+
+    protected override void OnDemolitionStarted()
+    {
+        StopBuildWork();
+        RemoveActionType(this, ActionType.Build);
+        RemoveActionType(this, ActionType.CancelBuild);
+        if (constructionMaterials == null) SetDemolitionMaterials(itemTypeToNumber);
+    }
+
+    protected override void OnDemolitionCancelled()
+    {
+        AddActionType(this, ActionType.Build);
+    }
+
+    protected override void OnDemolitionMaterialRemoved(ItemType itemType)
+    {
+        itemTypeToNumber[itemType]--;
+        itemNumber--;
+        if (!requiredItemTypes.Contains(itemType)) requiredItemTypes.Add(itemType);
+        buildingProgress = Mathf.Min(buildingProgress, itemNumber * WorkPerMaterial);
+
+        spriteRenderer.GetPropertyBlock(mpb);
+        mpb.SetFloat("_FillAmount_White", itemNumber / totalItemNumber);
+        mpb.SetFloat("_FillAmount_Original", buildingProgress / workRequired);
+        spriteRenderer.SetPropertyBlock(mpb);
+    }
+
+    private void StopBuildWork()
+    {
+        planet.ItemHitGroundEvent.RemoveListener(ItemHitGround);
+        TaskManager.instance.RemoveTaskWithoutCreatureFindTask(task);
+        TaskManager.instance.RequestTaskSearch();
+        task = null;
+        buildTip.SetActive(false);
     }
     public override void OnDrawGizmos()
     {
@@ -219,9 +287,16 @@ public class PlacedObject : BaseUnit
     }
     public void ItemHitGround(ItemType itemType)
     {
-        if (!requiredItemTypes.Contains(itemType)) return;
+        if (isDemolishing || task != null || !requiredItemTypes.Contains(itemType)) return;
         StartMoveItemTask();
     }
+    public int GetMissingMaterialCount(ItemType itemType)
+    {
+        if (!requiredItemTypeToNumber.TryGetValue(itemType, out int total)) return 0;
+        itemTypeToNumber.TryGetValue(itemType, out int delivered);
+        return Mathf.Max(0, total - delivered);
+    }
+
     public void AddItem(Item item)
     {
         itemTypeToNumber[item.itemType]++;
@@ -242,7 +317,7 @@ public class PlacedObject : BaseUnit
 
             if (itemNumber >= totalItemNumber)
             {
-                TaskManager.instance.RemoveTaskWithoutCancelCreatureTask(task);
+                TaskManager.instance.RemoveTaskWithoutCreatureFindTask(task);
                 StartBuildTask();
             }
 
@@ -252,30 +327,28 @@ public class PlacedObject : BaseUnit
     public void BuildPlacedObject(float p)
     {
         buildingProgress += p;
+        if (buildingProgress >= workRequired)
+        {
+            SetBuilding();
+            return;
+        }
 
         spriteRenderer.GetPropertyBlock(mpb);
-        mpb.SetFloat("_FillAmount_Original", Mathf.Clamp01(buildingProgress / totalBuildingProgress));
+        mpb.SetFloat("_FillAmount_Original", Mathf.Clamp01(buildingProgress / workRequired));
         spriteRenderer.SetPropertyBlock(mpb);
-
-        if (buildingProgress >= totalBuildingProgress) SetBuilding();
 
         RefreshBaseUnitInfoPanel();
     }
-    public void SetBuilding()
+    private void SetBuilding(bool selectBuilding = false)
     {
-
-
+        selectBuilding = selectBuilding || MouseManager.instance.IsBaseUnitSelected(this);
         Building building = Instantiate(buildingPrefab, transform.position, transform.rotation);
         building.ChangeLayer(building.gameObject, gameObject.layer);
+        building.SetConstructionMaterials(requiredItemTypeToNumber, demolishMaterial);
         building.SetBuilding(currentCell);
-        if (MouseManager.instance.IsBaseUnitSelected(this)) MouseManager.instance.SelectBaseUnit(building);
-
-        CancelBuildTask();
-
-        //QtreeManager.instance.baseUnits.Add(building);
 
         DestoryBaseUnit();
-
+        if (selectBuilding) MouseManager.instance.SelectBaseUnit(building);
     }
     public void RefreshBaseUnitInfoPanel()
     {

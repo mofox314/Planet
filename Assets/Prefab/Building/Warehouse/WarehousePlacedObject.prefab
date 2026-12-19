@@ -124,12 +124,8 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5338598238869742911, guid: c7dc54cd71cda0d4ab3ebf753932379f, type: 3}
-      propertyPath: totalBuildingProgress
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5338598238869742911, guid: c7dc54cd71cda0d4ab3ebf753932379f, type: 3}
       propertyPath: baseUnitInfo.baseUnitName
-      value: Warehouse(building)
+      value: Warehouse (building)
       objectReference: {fileID: 0}
     - target: {fileID: 5338598238869742911, guid: c7dc54cd71cda0d4ab3ebf753932379f, type: 3}
       propertyPath: clickRectangles.Array.size

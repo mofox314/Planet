@@ -56,7 +56,7 @@ public class WarehouseModule : MonoBehaviour
 
         moveItemTask = new Task(TaskType.MoveItem, new BaseUnit[] { baseUnit });
         TaskManager.instance.AddTaskWithoutCreatureFindTask(moveItemTask);
-        TaskManager.instance.isCreatureFindTaskFrame = true;
+        TaskManager.instance.RequestTaskSearch();
         baseUnit.planet.ItemHitGroundEvent.RemoveListener(ItemHitGround);
 
     }
@@ -67,7 +67,7 @@ public class WarehouseModule : MonoBehaviour
         isChangeTaskFrame = true;
 
         TaskManager.instance.RemoveTaskWithoutCreatureFindTask(moveItemTask);
-        TaskManager.instance.isCreatureFindTaskFrame = true;
+        TaskManager.instance.RequestTaskSearch();
         baseUnit.planet.ItemHitGroundEvent.AddListener(ItemHitGround);
 
     }
@@ -130,7 +130,8 @@ public class WarehouseModule : MonoBehaviour
         if (itemTypeToNumber[itemType] == 0) itemTypeToNumber.Remove(itemType);
         Item item = PoolManager.instance.InstantiateItem(itemType);
         item.gameObject.SetActive(false);
-        item.transform.position = transform.position;
+        Cell cell = baseUnit.currentCell;
+        if (cell != null) item.PlaceInCell(cell);
 
         Debug.Log("Remove " + Time.time);
         foreach (var itt in itemTypeToNumber.Keys) Debug.Log(itt + " " + itemTypeToNumber[itt]);
@@ -171,6 +172,7 @@ public class WarehouseModule : MonoBehaviour
     {
         //if (IsFull()) TaskManager.instance.AddTask(moveItemTask);
         storage--;
+        TaskManager.instance.RequestTaskSearch();
         //itemTypeToShowItemNode[itemType].AddNumber(-1);
         /*
         if (itemTypeToShowItemNode[itemType].number <= 0)
@@ -182,18 +184,27 @@ public class WarehouseModule : MonoBehaviour
     }
     public void RemoveItemsDirectly(Dictionary<ItemType, int> it2n)
     {
-        foreach (var itt in it2n.Keys)
-            if (itemTypeToNumber.ContainsKey(itt))
+        foreach (var requirement in it2n)
+        {
+            if (itemTypeToNumber.TryGetValue(requirement.Key, out int stored))
             {
-                itemTypeToNumber[itt] -= it2n[itt];
-                if (itemTypeToNumber[itt] <= 0) itemTypeToNumber.Remove(itt);
-                storage--;
-                return;
+                int removed = Mathf.Min(stored, requirement.Value);
+                int remaining = stored - removed;
+                if (remaining == 0) itemTypeToNumber.Remove(requirement.Key);
+                else itemTypeToNumber[requirement.Key] = remaining;
+                storage -= removed;
             }
-
+        }
+        TaskManager.instance.RequestTaskSearch();
     }
     public void OnDestoryFunction()
     {
         baseUnit.planet.warehouseModules.Remove(this);
+        baseUnit.planet.ItemHitGroundEvent.RemoveListener(ItemHitGround);
+        TaskManager manager = TaskManager.instance;
+        manager.RemoveTask(moveItemTask);
+        foreach (Creature creature in manager.creatures)
+            if (creature.reservedWarehouseModule == this) creature.CancelTaskWithoutFindTask();
+        manager.RequestTaskSearch();
     }
 }

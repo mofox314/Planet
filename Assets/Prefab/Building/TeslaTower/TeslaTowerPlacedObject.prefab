@@ -88,12 +88,8 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5338598238869742911, guid: c7dc54cd71cda0d4ab3ebf753932379f, type: 3}
-      propertyPath: totalBuildingProgress
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 5338598238869742911, guid: c7dc54cd71cda0d4ab3ebf753932379f, type: 3}
       propertyPath: baseUnitInfo.baseUnitName
-      value: Tesla Tower(building)
+      value: Tesla Tower (building)
       objectReference: {fileID: 0}
     - target: {fileID: 5338598238869742911, guid: c7dc54cd71cda0d4ab3ebf753932379f, type: 3}
       propertyPath: clickRectangles.Array.size

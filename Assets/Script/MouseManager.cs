@@ -48,11 +48,13 @@ public class MouseManager : MonoBehaviour
     public Text mouseCellWaterText;
 
     public PlacedObject placedObject;
+    public readonly List<PlacedObject> placedBlueprints = new List<PlacedObject>();
     //public List<GameObject> lastFrameNoPlacingSigns = new List<GameObject>();
 
     public BaseUnit baseUnit;
     public BaseUnit lastBaseUnit;
     private bool isChoosingBaseUnitFrame = false;
+    private readonly List<SpriteRenderer> selectedSpriteRenderers = new List<SpriteRenderer>();
 
     public BaseUnitInfoPanel baseUnitInfoPanel;
     public BillInfoPanel billInfoPanel;
@@ -185,10 +187,13 @@ public class MouseManager : MonoBehaviour
         {
             foreach (var bu in QtreeManager.instance.baseUnits) if (Vector2.SqrMagnitude(bu.transform.position - mousePos) < 20f) bu.MouseClickCheck();
             foreach (var bu in QtreeManager.instance.stillBaseUnits) if (Vector2.SqrMagnitude(bu.transform.position - mousePos) < 20f) bu.MouseClickCheck();
+            foreach (var blueprint in placedBlueprints) blueprint.MouseClickCheck();
         }
     }
     public void LateUpdate()
     {
+        if (baseUnit != null) FitSelectionRectangle();
+
         if (isChoosingBaseUnitFrame)
         {
             if (isPushIn && lastBaseUnit == baseUnit) CameraController.instance.PushIn(baseUnit.transform.position);
@@ -196,6 +201,49 @@ public class MouseManager : MonoBehaviour
             lastBaseUnit = baseUnit;
 
         }
+    }
+    private void FitSelectionRectangle()
+    {
+        if (baseUnit.selectionRectangle == null || baseUnit.TryGetComponent<Creature>(out _)) return;
+
+        SpriteRenderer frame = baseUnit.selectionRectangle.GetComponent<SpriteRenderer>();
+        if (frame == null || frame.sprite == null) return;
+
+        baseUnit.GetComponentsInChildren(false, selectedSpriteRenderers);
+        Bounds frameBounds = new Bounds();
+        bool hasBounds = false;
+        foreach (SpriteRenderer renderer in selectedSpriteRenderers)
+        {
+            if (!renderer.enabled || renderer.sprite == null || renderer.transform.IsChildOf(frame.transform)) continue;
+
+            Bounds spriteBounds = renderer.sprite.bounds;
+            if (renderer.drawMode != SpriteDrawMode.Simple)
+            {
+                Vector2 pivot = renderer.sprite.pivot / renderer.sprite.rect.size;
+                spriteBounds = new Bounds((Vector2.one * 0.5f - pivot) * renderer.size, renderer.size);
+            }
+            Matrix4x4 spriteToFrame = frame.transform.worldToLocalMatrix * renderer.transform.localToWorldMatrix;
+            for (int x = -1; x <= 1; x += 2)
+            {
+                for (int y = -1; y <= 1; y += 2)
+                {
+                    Vector3 corner = spriteBounds.center + new Vector3(x * spriteBounds.extents.x, y * spriteBounds.extents.y);
+                    if (renderer.flipX) corner.x = -corner.x;
+                    if (renderer.flipY) corner.y = -corner.y;
+                    Vector3 point = spriteToFrame.MultiplyPoint3x4(corner);
+                    if (hasBounds) frameBounds.Encapsulate(point);
+                    else
+                    {
+                        frameBounds = new Bounds(point, Vector3.zero);
+                        hasBounds = true;
+                    }
+                }
+            }
+        }
+        if (!hasBounds) return;
+
+        frame.transform.position = frame.transform.TransformPoint(new Vector3(frameBounds.center.x, frameBounds.center.y));
+        frame.size = frameBounds.size;
     }
     public void SelectBaseUnit(BaseUnit bu)
     {
@@ -211,7 +259,7 @@ public class MouseManager : MonoBehaviour
         isChoosingBaseUnitFrame = true;
         DeselectBaseUnit();
         baseUnit = bu;
-        baseUnit.selectionRectangle.SetActive(true);
+        if (baseUnit.selectionRectangle != null) baseUnit.selectionRectangle.SetActive(true);
 
         baseUnitInfoPanel.SetBaseUnitInfoPanel(baseUnit);
 
@@ -221,7 +269,7 @@ public class MouseManager : MonoBehaviour
     {
         baseUnitInfoPanel.gameObject.SetActive(false);
         if (baseUnit == null) return;
-        baseUnit.selectionRectangle.SetActive(false);
+        if (baseUnit.selectionRectangle != null) baseUnit.selectionRectangle.SetActive(false);
         baseUnit.OnBaseUnitDeselectedEvent.Invoke();
         baseUnit = null;
     }
@@ -232,11 +280,7 @@ public class MouseManager : MonoBehaviour
     public void ReviewPlacedObject(PlacedObject po)
     {
         DeselectBaseUnit();
-        baseUnitInfoPanel.gameObject.SetActive(true);
-        List<ActionType> tempActionTypes = new List<ActionType>(po.baseUnitInfo.actionTypes);
-        po.baseUnitInfo.actionTypes.Clear();
-        baseUnitInfoPanel.SetBaseUnitInfoPanel(po);
-        po.baseUnitInfo.actionTypes = tempActionTypes;
+        baseUnitInfoPanel.ShowBuildingPreview(po);
     }
     public void OnBillInfoValueChanged(int index)
     {

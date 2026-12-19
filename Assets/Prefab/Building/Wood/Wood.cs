@@ -17,8 +17,6 @@ public class Wood : MonoBehaviour
 
     public int minWoodItemNumber;
     public int maxWoodItemNumber;
-    public float spawnItemWidthRange;
-    public float spawnItemHeightRange;
 
     public GameObject destoryEffectPrefab;
     public Transform destoryEffectPos;
@@ -57,14 +55,7 @@ public class Wood : MonoBehaviour
     {
         int woodItemNumber = Random.Range(minWoodItemNumber, maxWoodItemNumber);
         for (int i = 0; i < woodItemNumber; i++)
-        {
-            Item woodItem = PoolManager.instance.InstantiateItem(ItemType.Wood);
-            woodItem.transform.position = transform.position
-                + Random.Range(-spawnItemWidthRange / 2, spawnItemWidthRange / 2) * transform.right
-                + Random.Range(-spawnItemHeightRange / 2, spawnItemHeightRange / 2) * transform.up;
-
-            woodItem.ChangeLayer(woodItem.gameObject, building.gameObject.layer);
-        }
+            PoolManager.instance.SpawnItem(ItemType.Wood, building.cell);
 
         OnCuttedDownEvent.Invoke(this);
         //Instantiate(destoryEffectPrefab, destoryEffectPos.position, transform.rotation);
@@ -89,11 +80,5 @@ public class Wood : MonoBehaviour
         building.AddActionType(building, ActionType.CutTree);
         building.RemoveActionType(building, ActionType.CancelCutTree);
         TaskManager.instance.RemoveTask(cutTreeTask);
-    }
-    public void OnDrawGizmos()
-    {
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawLine(transform.position - new Vector3(spawnItemWidthRange / 2, 0, 0), transform.position + new Vector3(spawnItemWidthRange / 2, 0, 0));
-        Gizmos.DrawLine(transform.position - new Vector3(0, spawnItemHeightRange / 2, 0), transform.position + new Vector3(0, spawnItemHeightRange / 2, 0));
     }
 }

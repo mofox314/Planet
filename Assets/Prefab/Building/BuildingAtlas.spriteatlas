@@ -31,20 +31,14 @@ SpriteAtlas:
     secondaryTextureSettings: {}
     variantMultiplier: 1
     packables:
-    - {fileID: 2800000, guid: 4286df4349f04154cb61f3c15d17cf0b, type: 3}
-    - {fileID: 2800000, guid: 0774f2f617c1f0f43bec7eedfa53d820, type: 3}
     - {fileID: 2800000, guid: 409752173c57c8445a24776004ea4b6c, type: 3}
     bindAsDefault: 1
     isAtlasV2: 0
     cachedData: {fileID: 0}
   m_MasterAtlas: {fileID: 0}
   m_PackedSprites:
-  - {fileID: 21300000, guid: 4286df4349f04154cb61f3c15d17cf0b, type: 3}
-  - {fileID: 21300000, guid: 0774f2f617c1f0f43bec7eedfa53d820, type: 3}
   - {fileID: 21300000, guid: 409752173c57c8445a24776004ea4b6c, type: 3}
   m_PackedSpriteNamesToIndex:
-  - Stone
-  - Soil
   - Tree2
   m_RenderDataMap: {}
   m_Tag: BuildingAtlas

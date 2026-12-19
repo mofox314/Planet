@@ -39,8 +39,6 @@ public class Stone : MonoBehaviour
 
     public int minStoneItemNumber;
     public int maxStoneItemNumber;
-    public float spawnItemHeight;
-    public float spawnItemRange;
 
     void Start()
     {
@@ -63,12 +61,7 @@ public class Stone : MonoBehaviour
     {
         int stoneItemNumber = UnityEngine.Random.Range(minStoneItemNumber, maxStoneItemNumber);
         for (int i = 0; i < stoneItemNumber; i++)
-        {
-            Item stoneItem = PoolManager.instance.InstantiateItem(mineralDictionary[mineralType].itemType);
-            stoneItem.transform.position = transform.position + new Vector3(UnityEngine.Random.Range(-spawnItemRange / 2, spawnItemRange / 2), spawnItemHeight, 0);
-
-            stoneItem.ChangeLayer(stoneItem.gameObject, building.gameObject.layer);
-        }
+            PoolManager.instance.SpawnItem(mineralDictionary[mineralType].itemType, building.cell);
 
 
         building.ClearState();
@@ -105,7 +98,14 @@ public class Stone : MonoBehaviour
     public void SetMineralType(MineralType mt)
     {
         mineralType = mt;
-        spriteRenderer.sprite = mineralDictionary[mineralType].sprite;
+        Cell cell = building.cell;
+        var terrain = cell.planet.GetTerrainSprite(mineralDictionary[mineralType].sprite, cell.radiusIdx);
+        spriteRenderer.sprite = terrain.sprite;
+
+        // The ground sprite already uses world dimensions for its radial row.
+        Transform visual = spriteRenderer.transform;
+        Vector3 parentScale = visual.parent.lossyScale;
+        visual.localScale = new Vector3(terrain.scale.x / parentScale.x, terrain.scale.y / parentScale.y, visual.localScale.z);
     }
     public void CheckFog()
     {
@@ -129,11 +129,5 @@ public class Stone : MonoBehaviour
             }
         }
         fog.SetActive(true);
-    }
-    private void OnDrawGizmos()
-    {
-        Gizmos.color = Color.yellow;
-        Vector3 centerPos = transform.position + new Vector3(0, spawnItemHeight, 0);
-        Gizmos.DrawLine(centerPos + new Vector3(spawnItemRange / 2, 0, 0), centerPos - new Vector3(spawnItemRange / 2, 0, 0));
     }
 }

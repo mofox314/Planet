@@ -111,5 +111,9 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: fa334bb00b807ee488a72aa713442c7b, type: 3}
+    - target: {fileID: 5338598238869742911, guid: c7dc54cd71cda0d4ab3ebf753932379f, type: 3}
+      propertyPath: baseUnitInfo.baseUnitName
+      value: Big Ass (building)
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c7dc54cd71cda0d4ab3ebf753932379f, type: 3}

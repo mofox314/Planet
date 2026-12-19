@@ -28,6 +28,9 @@ public class TimeManager : MonoBehaviour
     private void Awake()
     {
         instance = this;
+        // On desktop, VSync takes precedence over Application.targetFrameRate.
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = 120;
     }
 
     // Update is called once per frame

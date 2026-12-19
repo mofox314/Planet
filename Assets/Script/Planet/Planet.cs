@@ -22,12 +22,22 @@ public struct PolarCoord
 
 public class Planet : MonoBehaviour
 {
-    public Cell[,,] grid = new Cell[2000, 2000, 10];//[radius,angle,layer]
+    private static readonly Vector2 LayerTerrainNoiseShift = new Vector2(0.15f, -0.10f);
+    private const int TerrainArcSegments = 4;
+    private readonly Dictionary<(Sprite, int), (Sprite sprite, Vector2 scale)> terrainSprites =
+        new Dictionary<(Sprite, int), (Sprite sprite, Vector2 scale)>();
+
+    public Cell[,,] grid; //[radius,angle,layer]
+    public int LayerCount { get; private set; } = 1;
 
     public Cell cellPrefab;
     public int innerRadius, outerRadius, surfaceRadius;
-    public float cellSizeCorrection;
     public float cellHeight, cellIntervalAngle;
+    [SerializeField, Min(0f)] private float terrainSeamOverlap = 0.002f;
+    private float surfaceCellCenter;
+    private float radialHalfWidth;
+    private float radialGrowth;
+    private float logRadialGrowth;
 
     [Header("Territory")]
     public float noiseScale;
@@ -62,6 +72,8 @@ public class Planet : MonoBehaviour
     public int maxRiseHeight;
     //public float riseParameterCorrection;
 
+    [SerializeField] private bool generateSecondLayer;
+    [SerializeField] private GameObject changeLayerButton;
     public int currentLayer = 0;
     public List<GameObject> frontGameObjects = new List<GameObject>();
     public List<Transform> layers = new List<Transform>();
@@ -72,6 +84,8 @@ public class Planet : MonoBehaviour
     public WaterModule waterModule;
 
     public Sun sun;
+    public StarfieldBackground starfieldBackground;
+    public PlanetCore planetCore;
 
     public int seed;
 
@@ -82,6 +96,16 @@ public class Planet : MonoBehaviour
 
     private void Awake()
     {
+        surfaceCellCenter = (surfaceRadius + 1f) * cellHeight;
+        radialHalfWidth = Mathf.Sin(cellIntervalAngle * Mathf.Deg2Rad * 0.5f);
+        // Each outer edge is also the next cell's inner edge.
+        radialGrowth = (1f + radialHalfWidth) / (1f - radialHalfWidth);
+        logRadialGrowth = Mathf.Log(radialGrowth);
+
+        LayerCount = generateSecondLayer ? 2 : 1;
+        grid = new Cell[2000, 2000, LayerCount];
+        if (LayerCount == 1) currentLayer = 0;
+        if (changeLayerButton != null) changeLayerButton.SetActive(LayerCount > 1);
     }
     // Start is called before the first frame update
     void Start()
@@ -94,24 +118,84 @@ public class Planet : MonoBehaviour
     void Update()
     {
     }
-    public static float Sum(int N, int s, float k, float d)
+    public float CellScale(int row)
     {
-        int M = N - s; // 项数差
-        return (M + 1) * (k + d * M / 2f);
+        return Mathf.Pow(radialGrowth, row - surfaceRadius);
     }
     public float CellRadiusDistance(int i)
     {
-        return Sum(i, surfaceRadius, cellHeight, cellSizeCorrection) + surfaceRadius * cellHeight;
+        return surfaceCellCenter * CellScale(i);
     }
     public float CellHeight(int i)
     {
-        return cellHeight + (i - surfaceRadius) * cellSizeCorrection;
+        return 2f * radialHalfWidth * CellRadiusDistance(i);
     }
+
+    public (Sprite sprite, Vector2 scale) GetTerrainSprite(Sprite source, int row)
+    {
+        if (terrainSprites.TryGetValue((source, row), out var cached)) return cached;
+
+        float centerRadius = CellRadiusDistance(row);
+        float height = CellHeight(row);
+        float innerRadius = centerRadius - height * 0.5f;
+        float outerRadius = centerRadius + height * 0.5f;
+        float seamPadding = height * terrainSeamOverlap;
+        innerRadius -= seamPadding;
+        outerRadius += seamPadding;
+        float halfAngle = cellIntervalAngle * Mathf.Deg2Rad * 0.5f + seamPadding / centerRadius;
+        float halfWidth = outerRadius * Mathf.Sin(halfAngle);
+        float halfHeight = Mathf.Max(outerRadius - centerRadius, centerRadius - innerRadius * Mathf.Cos(halfAngle));
+
+        Rect rect = source.rect;
+        Vector2[] vertices = new Vector2[(TerrainArcSegments + 1) * 2];
+        ushort[] triangles = new ushort[TerrainArcSegments * 6];
+        for (int i = 0; i <= TerrainArcSegments; i++)
+        {
+            float angle = Mathf.Lerp(-halfAngle, halfAngle, (float)i / TerrainArcSegments);
+            float sine = Mathf.Sin(angle);
+            float cosine = Mathf.Cos(angle);
+            ushort vertex = (ushort)(2 * i);
+            vertices[vertex] = ToSpritePosition(innerRadius, sine, cosine);
+            vertices[vertex + 1] = ToSpritePosition(outerRadius, sine, cosine);
+            if (i == TerrainArcSegments) break;
+
+            int triangle = i * 6;
+            triangles[triangle] = vertex;
+            triangles[triangle + 1] = (ushort)(vertex + 1);
+            triangles[triangle + 2] = (ushort)(vertex + 2);
+            triangles[triangle + 3] = (ushort)(vertex + 2);
+            triangles[triangle + 4] = (ushort)(vertex + 1);
+            triangles[triangle + 5] = (ushort)(vertex + 3);
+        }
+
+        // Unity 2020 only permits overriding geometry on a Tight sprite.
+        Sprite sprite = Sprite.Create(source.texture, rect, Vector2.one * 0.5f, source.pixelsPerUnit, 0, SpriteMeshType.Tight);
+        sprite.OverrideGeometry(vertices, triangles);
+        Vector2 scale = new Vector2(2f * halfWidth * source.pixelsPerUnit / rect.width,
+            2f * halfHeight * source.pixelsPerUnit / rect.height);
+        cached = (sprite, scale);
+        terrainSprites.Add((source, row), cached);
+        return cached;
+
+        Vector2 ToSpritePosition(float radius, float sine, float cosine)
+        {
+            float x = radius * sine / halfWidth;
+            float y = (radius * cosine - centerRadius) / halfHeight;
+            return new Vector2(Mathf.Clamp01(x * 0.5f + 0.5f) * rect.width,
+                Mathf.Clamp01(y * 0.5f + 0.5f) * rect.height);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        foreach (var terrain in terrainSprites.Values) Destroy(terrain.sprite);
+    }
+
     private void GenerateMap()
     {
         UnityEngine.Random.InitState(seed);
         List<Cell> tempCells = new List<Cell>();
-        for (int l = 0; l < 2; l++)
+        for (int l = 0; l < LayerCount; l++)
         {
             for (int i = innerRadius; i < outerRadius; i++)
             {
@@ -123,7 +207,7 @@ public class Planet : MonoBehaviour
                     //cells are entity
                     /*
                     Cell cell = Instantiate(cellPrefab, transform.position + dir.normalized * CellRadiusDistance(i) + new Vector3(0, 0, l), Quaternion.Euler(0, 0, -Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg));
-                    cell.transform.localScale = Vector3.one * (1 + (i - surfaceRadius) * cellSizeCorrection);
+                    cell.transform.localScale = Vector3.one * CellScale(i);
                     grid[i, j, l] = cell;// new Cell(i, j);
                     cell.SetCell(this, i, j, l);
                     tempCells.Add(cell);
@@ -138,34 +222,20 @@ public class Planet : MonoBehaviour
             }
 
         }
-        for (int l = 0; l < 2; l++)
-            foreach (var cell in tempCells)
-            {
-                cell.SetCellNeighbours();
-                //cell.SetParent(layers[l]);
-            }
+        foreach (Cell cell in tempCells) cell.SetCellNeighbours();
 
-        for (int l = 0; l < 2; l++)
+        Vector2 terrainNoiseOffset = Vector2.one * UnityEngine.Random.Range(0, 10000f);
+        for (int l = 0; l < LayerCount; l++)
         {
             int layer = LayerMask.NameToLayer(l.ToString());
-            float offset = UnityEngine.Random.Range(0, 10000f);
+            Vector2 layerNoiseOffset = terrainNoiseOffset + LayerTerrainNoiseShift * l;
             Dictionary<int, int> angleIdxToMaxRadiusIdx = new Dictionary<int, int>();
             for (int a = 0; a < circleCellNumber; a++)
             {
-                float h = MathEx.CircularNoise(a, circleCellNumber, noiseScale, offset + 10 * l);
-                float h1 = MathEx.CircularNoise(a, circleCellNumber, noiseScale, offset + 10 * l - 1000);
-
+                float h = MathEx.CircularNoise(a, circleCellNumber, noiseScale, layerNoiseOffset);
                 h = (h * 2 - 1) * noiseAmplitude;
                 if (h < 0) h /= 1.2f;
-                //h = Mathf.Clamp01((h + 1) / 2);
-
-                h1 = (h1 * 2 - 1) * noiseAmplitude;
-                if (h1 < 0) h1 /= 1.2f;
-                //h1 = Mathf.Clamp01((h1 + 1) / 2);
-
-                //h += 0.1f * h1 + h;
                 h = Mathf.Clamp01((h + 1) / 2);
-                //Debug.Log(h);
 
                 int r = surfaceRadius;
                 float parameter1 = 0;
@@ -243,18 +313,32 @@ public class Planet : MonoBehaviour
             }
         }
 
+        if (planetCore != null)
+            planetCore.Generate(CellRadiusDistance(innerRadius) - CellHeight(innerRadius) * 0.5f, seed);
+
+        if (starfieldBackground != null)
+        {
+            int edgeIndex = outerRadius - 1;
+            float planetRadius = CellRadiusDistance(edgeIndex) + CellHeight(edgeIndex) * 0.5f;
+            starfieldBackground.Generate(planetRadius, backCamera);
+        }
     }
-    public List<Cell> FindPath(Cell start, Cell end)
+    public List<Cell> FindPath(Cell start, Cell end, Func<Cell, Cell, bool> canTraverse = null)
     {
+        if (start == null || end == null) return null;
+
         var openSet = new PriorityQueue<Cell>();
         var cameFrom = new Dictionary<Cell, Cell>();
         var gScore = new Dictionary<Cell, float>();
         var fScore = new Dictionary<Cell, float>();
         var closedSet = new HashSet<Cell>();
 
-        int Heuristic(Cell a, Cell b) =>
-            (int)(Mathf.Abs(a.position.x - b.position.x) +
-                  Mathf.Abs(a.position.y - b.position.y));
+        int Heuristic(Cell a, Cell b)
+        {
+            int angleGap = Mathf.Abs(a.angleIdx - b.angleIdx);
+            int wrappedGap = Mathf.Min(angleGap, circleCellNumber - angleGap);
+            return Mathf.Max(wrappedGap, Mathf.Max(Mathf.Abs(a.radiusIdx - b.radiusIdx), Mathf.Abs(a.layerIdx - b.layerIdx)));
+        }
 
         openSet.Enqueue(start, 0);
         gScore[start] = 0;
@@ -265,18 +349,7 @@ public class Planet : MonoBehaviour
             var current = openSet.Dequeue();
 
             if (current == end)
-            {
-                // 计算路径总代价
-                float pathLength = gScore[end]; // 总路径代价
-                var path = new List<Cell> { current };
-                while (cameFrom.TryGetValue(current, out var prev))
-                {
-                    current = prev;
-                    path.Add(current);
-                }
-                path.Reverse();
-                return path;
-            }
+                return ReconstructPath(current, cameFrom);
 
             closedSet.Add(current);
 
@@ -293,7 +366,7 @@ public class Planet : MonoBehaviour
                 float moveCost = current.GetMoveCostTo(neighbor);
                 float tentativeG = currentG + moveCost;
 
-                if (tentativeG < neighborG)
+                if (tentativeG < neighborG && (canTraverse == null || canTraverse(current, neighbor)))
                 {
                     cameFrom[neighbor] = current;
                     gScore[neighbor] = tentativeG;
@@ -309,6 +382,50 @@ public class Planet : MonoBehaviour
 
         return null; // 无路径
     }
+
+    public List<Cell> FindPathToClosest(Cell start, ICollection<Cell> destinations,
+        Func<Cell, IEnumerable<Cell>> getNeighbours, Func<Cell, Cell, float> getStepSeconds)
+    {
+        if (start == null || destinations.Count == 0) return null;
+
+        PriorityQueue<Cell> pending = new PriorityQueue<Cell>();
+        Dictionary<Cell, Cell> cameFrom = new Dictionary<Cell, Cell>();
+        Dictionary<Cell, float> costs = new Dictionary<Cell, float> { { start, 0f } };
+        HashSet<Cell> visited = new HashSet<Cell>();
+        pending.Enqueue(start, 0f);
+
+        while (pending.Count > 0)
+        {
+            Cell current = pending.Dequeue();
+            if (!visited.Add(current)) continue;
+            if (destinations.Contains(current)) return ReconstructPath(current, cameFrom);
+
+            foreach (Cell neighbor in getNeighbours(current))
+            {
+                if (visited.Contains(neighbor)) continue;
+                float cost = costs[current] + getStepSeconds(current, neighbor);
+                if (cost >= float.MaxValue || (costs.TryGetValue(neighbor, out float previousCost) && cost >= previousCost)) continue;
+
+                costs[neighbor] = cost;
+                cameFrom[neighbor] = current;
+                pending.Enqueue(neighbor, cost);
+            }
+        }
+        return null;
+    }
+
+    private static List<Cell> ReconstructPath(Cell end, Dictionary<Cell, Cell> cameFrom)
+    {
+        List<Cell> path = new List<Cell> { end };
+        while (cameFrom.TryGetValue(end, out Cell previous))
+        {
+            end = previous;
+            path.Add(end);
+        }
+        path.Reverse();
+        return path;
+    }
+
     public List<Cell> FindPathWithMaxDistance(Cell start, Cell end, float maxDistance)
     {
         var openSet = new PriorityQueue<Cell>();
@@ -387,12 +504,13 @@ public class Planet : MonoBehaviour
     }
     public void ItemHitGround(Item item)
     {
-        items.Add(item);
-        ItemHitGroundEvent.Invoke(item.itemType);
+        if (!items.Contains(item)) items.Add(item);
+        ItemHitGround(item.itemType);
     }
     public void ItemHitGround(ItemType itemType)
     {
         ItemHitGroundEvent.Invoke(itemType);
+        TaskManager.instance.RequestTaskSearch();
     }
     public Cell IndexToCell(int id)
     {
@@ -400,7 +518,7 @@ public class Planet : MonoBehaviour
         int r = id / (2 * sizeA);
         int a = (id / 2) % sizeA;
         int l = id % 2;
-        return grid[r, a, l];
+        return l < LayerCount ? grid[r, a, l] : null;
     }
     public Cell PosToCell(Vector3 pos)
     {
@@ -412,7 +530,7 @@ public class Planet : MonoBehaviour
         int ri = CellRadiusFromDistance(Vector2.Distance(transform.position, pos));
         int li = Mathf.RoundToInt(pos.z);
         if (ri >= outerRadius || ri < innerRadius) return null;
-        if (li < 0 || li >= 2) return null;
+        if (li < 0 || li >= LayerCount) return null;
         //Debug.Log((int)(distance / cellHeight) + " " + (int)(angle / cellIntervalAngle));
         return grid[ri, (int)(angle / cellIntervalAngle), li];
     }
@@ -427,52 +545,22 @@ public class Planet : MonoBehaviour
     }
     public void ChangeLayer()
     {
-        backCamera.cullingMask = LayerMask.GetMask(currentLayer.ToString(), "UI");
+        if (LayerCount < 2) return;
+
+        backCamera.cullingMask = LayerMask.GetMask(currentLayer.ToString(), "UI", "Space");
         layerMask.layer = LayerMask.NameToLayer(currentLayer.ToString());
         currentLayer = Mathf.Abs(currentLayer - 1);
-        frontCamera.cullingMask = LayerMask.GetMask(currentLayer.ToString(), "UI");
+        frontCamera.cullingMask = LayerMask.GetMask(currentLayer.ToString(), "UI", "PlanetCore");
 
         foreach (var go in frontGameObjects) go.layer = LayerMask.NameToLayer(currentLayer.ToString());
 
     }
-    public int CellRadiusFromDistance(float S)
+    public int CellRadiusFromDistance(float distance)
     {
-        S -= surfaceRadius * cellHeight;
-
-        float s = surfaceRadius;
-        float k = cellHeight;
-        float d = cellSizeCorrection;
-
-        float M;
-
-        if (Mathf.Abs(d) < 1e-6f)
-        {
-            M = S / k - 1f;
-        }
-        else
-        {
-            float a = d;
-            float b = d + 2f * k;
-            float c = 2f * k - 2f * S;
-
-            float disc = b * b - 4f * a * c;
-            float sqrtDisc = Mathf.Sqrt(Mathf.Max(disc, 0f)); // 防止负数开根号
-
-            float M1 = (-b + sqrtDisc) / (2f * a);
-            float M2 = (-b - sqrtDisc) / (2f * a);
-
-            M = Mathf.Max(M1, M2);
-        }
-
-        float nReal = s + M;
-        int nInt = Mathf.RoundToInt(nReal);
-
-        return Mathf.Max(nInt, 1); // 保证返回值至少是1
-    }
-    public static float CalcSum_Float(float N, float s, float k, float d)
-    {
-        float M = N - s;
-        return (M + 1f) * (k + d * M * 0.5f);
+        if (distance <= 0f) return 1;
+        float surfaceInnerEdge = surfaceCellCenter * (1f - radialHalfWidth);
+        int rowOffset = Mathf.FloorToInt(Mathf.Log(distance / surfaceInnerEdge) / logRadialGrowth);
+        return Mathf.Max(surfaceRadius + rowOffset, 1);
     }
 
     private void OnDrawGizmos()

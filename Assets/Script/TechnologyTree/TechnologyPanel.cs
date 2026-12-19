@@ -47,9 +47,12 @@ public class TechnologyPanel : MonoBehaviour
         else technologyButtonText.text = "Research";
         technologyNameText.text = node.technologyName;
 
-        selectionBox.transform.SetParent(node.transform);
-        selectionBox.transform.localPosition = Vector3.zero;
-        selectionBox.transform.localScale = Vector3.one;
+        RectTransform selectionRect = (RectTransform)selectionBox.transform;
+        selectionRect.SetParent(node.transform, false);
+        selectionRect.anchorMin = Vector2.zero;
+        selectionRect.anchorMax = Vector2.one;
+        selectionRect.offsetMin = Vector2.zero;
+        selectionRect.offsetMax = Vector2.zero;
 
         RefreshDisplay();
     }

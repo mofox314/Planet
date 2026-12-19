@@ -15,6 +15,7 @@ public class ResearchBench : MonoBehaviour
     {
         TechnologyManager.instance.startResearchEvent.AddListener(StartResearchTask);
         TechnologyManager.instance.cancelResearchEvent.AddListener(CancelResearchTask);
+        building.OnDestoryEvent.AddListener(OnDestoryFunction);
 
         building.GetActionEvent(ActionType.Research).AddListener(StartResearchButton);
         building.GetActionEvent(ActionType.CancelResearch).AddListener(CancelResearchButton);
@@ -56,5 +57,10 @@ public class ResearchBench : MonoBehaviour
     public void Research(float p)
     {
         TechnologyManager.instance.Research(p);
+    }
+    private void OnDestoryFunction()
+    {
+        TechnologyManager.instance.startResearchEvent.RemoveListener(StartResearchTask);
+        TechnologyManager.instance.cancelResearchEvent.RemoveListener(CancelResearchTask);
     }
 }

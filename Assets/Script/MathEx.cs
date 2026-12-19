@@ -118,33 +118,50 @@ public static class MathEx
     }
     public static float CircularNoise(float x, float circleCellNumber, float scale, float offset)
     {
+        return CircularNoise(x, circleCellNumber, scale, new Vector2(offset, offset));
+    }
+    public static float CircularNoise(float x, float circleCellNumber, float scale, Vector2 offset)
+    {
         float angle = x / circleCellNumber * Mathf.PI * 2;
 
         float nx = Mathf.Cos(angle);
         float ny = Mathf.Sin(angle);
 
-        return Mathf.PerlinNoise(nx * scale + 100f + offset, ny * scale + 100f + offset);
+        return Mathf.PerlinNoise(nx * scale + 100f + offset.x, ny * scale + 100f + offset.y);
     }
     public static float SimpleNoise(float x, float y)
     {
         return Mathf.PerlinNoise(x * 1.01f, y * 1.10f);
     }
-    public static Vector3 CalculateInitialVelocity(Vector3 start, Vector3 end, float gravityMagnitude, Vector3 gravityOrigin)
+    public readonly struct JumpTrajectory
     {
-        Vector3 delta = end - start;
-        if (gravityMagnitude < 1e-6f) return delta;
+        private readonly Vector3 start;
+        private readonly Vector3 end;
+        private readonly Vector3 arc;
+        public readonly float duration;
+        public readonly float apex;
 
-        // 指向重力原点的方向（引力方向）
-        Vector3 dirStart = (gravityOrigin - start).normalized;
-        Vector3 dirEnd = (gravityOrigin - end).normalized;
-        Vector3 avgDir = (dirStart + dirEnd).normalized;
-        Vector3 gravity = avgDir * gravityMagnitude;   // 现在指向原点
+        public JumpTrajectory(Vector3 start, Vector3 end, Vector2 up, float height, float gravity)
+        {
+            this.start = start;
+            this.end = end;
+            arc = (Vector3)up * (4f * height);
+            duration = Mathf.Sqrt(8f * height / Mathf.Max(gravity, 0.01f));
+            apex = Mathf.Clamp01(0.5f + Vector2.Dot(end - start, up) / (8f * height));
+        }
 
-        // 提高弧度的因子（使轨迹更高）
-        float heightFactor = 1.5f;
-        float t = heightFactor * Mathf.Sqrt(2f * delta.magnitude / gravityMagnitude);
-        t = Mathf.Clamp(t, 0.2f, 5f);
+        public Vector3 PositionAt(float progress)
+        {
+            Vector3 position = Vector3.LerpUnclamped(start, end, progress) + arc * (progress * (1f - progress));
+            position.z = progress < apex ? start.z : end.z;
+            return position;
+        }
 
-        return delta / t - 0.5f * gravity * t;
+        public Vector3 VelocityAt(float progress)
+        {
+            Vector3 velocity = (end - start + arc * (1f - 2f * progress)) / duration;
+            velocity.z = 0f;
+            return velocity;
+        }
     }
 }

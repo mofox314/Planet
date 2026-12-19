@@ -35,6 +35,14 @@ public class ProfessionShowItemDictionary : SerializableDictionary<ProfessionTyp
 
 public class Creature : MonoBehaviour
 {
+    public const int MaxHp = 100;
+    private const int MaxJumpUpCells = 1;
+    private const int MaxJumpDownCells = 2;
+    private const int SafeFallCells = 4;
+    private const int FallDamage = 10;
+    private const float FallStep = 1f / 60f;
+
+    public int hp { get; private set; } = MaxHp;
     public BaseUnit baseUnit;
     Planet _planet;
     private Planet planet
@@ -94,6 +102,9 @@ public class Creature : MonoBehaviour
     public float minerProgress;
     [HideInInspector] public Stone stone;
     private Vector2 punchStoneDirection;
+    private Cell constructionStandCell;
+    private Cell constructionTargetCell;
+    private bool constructionFacesLeft;
     public float processPerCraft;
     [HideInInspector] public BillModule billModule;
     public float processPerBuildPlacedObject;
@@ -102,10 +113,20 @@ public class Creature : MonoBehaviour
 
     public Item reservedItem;
     public WarehouseModule reservedWarehouseModule;
+    private sealed class HaulPlan
+    {
+        public Item item;
+        public WarehouseModule source;
+        public ItemType itemType;
+        public float seconds;
+    }
     public Transform itemPos;
 
-    float lastVerticalVelocity;
-    public bool isChangeLayerAtVertex = false;
+    private Cell jumpTarget;
+    private MathEx.JumpTrajectory pathJump;
+    private float jumpTime;
+    private int peakFallRow;
+    private bool taskPendingLanding;
 
     public Transform groundEffectPos;
     public GameObject groundEffectPrefab;
@@ -127,11 +148,20 @@ public class Creature : MonoBehaviour
     public RestPoint restPoint;
 
     public GameObject sleepTip;
+    private Transform selectionFrame;
+    private Vector3 selectionFramePosition;
+    private Vector3 selectionFrameScale;
+
     public void Awake()
     {
         task = new Task(TaskType.None, new BaseUnit[0]);
 
-        lastVerticalVelocity = -float.MaxValue;
+        if (baseUnit.selectionRectangle != null)
+        {
+            selectionFrame = baseUnit.selectionRectangle.transform;
+            selectionFramePosition = selectionFrame.localPosition;
+            selectionFrameScale = selectionFrame.localScale;
+        }
     }
     public void Start()
     {
@@ -144,6 +174,7 @@ public class Creature : MonoBehaviour
         idleWalkAngleOffset = UnityEngine.Random.Range(-planet.cellIntervalAngle / 2, planet.cellIntervalAngle / 2);
 
         ChangeCreatureState(CreatureState.Air);
+        TaskManager.instance.RequestTaskSearch();
         //CancelTaskWithoutFindTask();
         TimeManager.instance.ChangeTimeScaleEvent.AddListener(OnTimeScaleChange);
 
@@ -159,7 +190,7 @@ public class Creature : MonoBehaviour
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90;
         transform.rotation = Quaternion.Euler(0, 0, angle);
 
-        if (currentCell != null && currentCell.neighbourCellNodes[1].cell.canStand == false && creatureState != CreatureState.Air)
+        if (creatureState != CreatureState.Air && currentCell?.neighbourCellNodes[1].cell?.canStand != true)
         {
             CancelTaskWithoutFindTask();
             ChangeCreatureState(CreatureState.Air);
@@ -172,55 +203,12 @@ public class Creature : MonoBehaviour
         switch (creatureState)
         {
             case CreatureState.Air:
-                velocity -= (Vector3)dir * planet.gravity * TimeManager.deltaTime * TimeManager.timeScale;
-                velocity.z = 0;
-
-                if (isChangeLayerAtVertex)
+                if (jumpTarget != null)
                 {
-                    float verticalVelocity = Vector2.Dot(velocity, dir);
-                    if (verticalVelocity < 0 && lastVerticalVelocity > 0)
-                    {
-                        isChangeLayerAtVertex = false;
-                        lastVerticalVelocity = -float.MaxValue;
-                        baseUnit. ChangeLayer(gameObject, LayerMask.NameToLayer((1 - currentCell.layerIdx).ToString()));
-                        transform.position = new Vector3(transform.position.x, transform.position.y, 1 - currentCell.layerIdx);
-
-                    }
-                    else lastVerticalVelocity = verticalVelocity;
+                    UpdatePathJump();
+                    break;
                 }
-
-                Cell belowCell = null;
-                belowCell = currentCell.neighbourCellNodes[1].cell;
-                float distanceToGround = float.MaxValue;
-                if (belowCell != null && belowCell.canStand)
-                    distanceToGround = Vector2.Distance(transform.position, planet.transform.position) - planet.CellRadiusDistance(belowCell.radiusIdx) - planet.CellHeight(belowCell.radiusIdx) / 2f - creatureHeight;
-                if (distanceToGround <= (velocity * TimeManager.deltaTime).magnitude && distanceToGround > -creatureHeight / 3 && Vector2.Dot(velocity, dir) < 0)
-                {
-
-                    transform.position += velocity.normalized * distanceToGround;
-                    velocity = Vector3.zero;
-                    if (path.Count == 0 || currentCell != path[0])
-                    {
-                        ChangeCreatureState(CreatureState.Idle);
-                        CancelTask();
-                        //FindTask();
-                    }
-                    else ChangeCreatureState(CreatureState.Walk);
-                    lastCurrentCell = currentCell;
-
-                    GameObject groundEffect = Instantiate(groundEffectPrefab, groundEffectPos.position, transform.rotation);
-                    groundEffect.transform.GetChild(0).gameObject.layer = LayerMask.NameToLayer(currentCell.layerIdx.ToString());
-                }
-
-                transform.position += velocity * TimeManager.deltaTime;
-                //if (currentCell == null) break;
-
-                /*
-                if (belowCell != null && belowCell.canStand && currentCell.radiusIdx * planet.cellHeight - Vector2.Distance(transform.position, planet.transform.position) >= 0)
-                {
-                    FindTask();
-                }
-                */
+                UpdateFreeFall();
                 break;
 
             case CreatureState.Idle:
@@ -238,19 +226,19 @@ public class Creature : MonoBehaviour
                 break;
             case CreatureState.Walk:
                 //if creature is not at the last cell pr work horizontally, do not consider the angle offset
-                foreach (var cell in path) if (!cell.neighbourCellNodes[1].cell.canStand)
+                foreach (var cell in path) if (cell.neighbourCellNodes[1].cell?.canStand != true)
                     {
                         ChangeCreatureState(CreatureState.Idle);
                         CancelTask();
                         break;
                     }
-                if (path.Count > 0 || path[0].radiusIdx != lastCurrentCell.radiusIdx)
+                if (path.Count > 0)
                 {
                     //Debug.Log(currentCell.radiusIdx * planet.cellHeight + " " + Vector2.Distance(transform.position, planet.transform.position));
                     //x walk
                     //Debug.Log(path[0].angleIdx + " " + path[0].radiusIdx + " " + path[0].layerIdx);
                     //Debug.Log(lastCurrentCell.angleIdx + " " + lastCurrentCell.radiusIdx + " " + lastCurrentCell.layerIdx);
-                    if (Mathf.Abs(path[0].angleIdx - lastCurrentCell.angleIdx) == 1 && path[0].radiusIdx == lastCurrentCell.radiusIdx && path[0].layerIdx == lastCurrentCell.layerIdx)
+                    if (AreAnglesAdjacent(path[0], lastCurrentCell) && path[0].radiusIdx == lastCurrentCell.radiusIdx && path[0].layerIdx == lastCurrentCell.layerIdx)
                     //&& Math.Abs(planet.CellRadiusDistance(currentCell.radiusIdx) - Vector2.Distance(transform.position, planet.transform.position)) <= 0.01f)
                     {
                         //Debug.Log("x");
@@ -262,9 +250,7 @@ public class Creature : MonoBehaviour
                         float angleDiff = Mathf.DeltaAngle(targetAngle, currentAngle);
                         if (Mathf.Abs(angleDiff) <= step)
                         {
-                            if (path.Count > 1 && Mathf.Abs(path[0].angleIdx - path[1].angleIdx) == 1 && path[0].radiusIdx == path[1].radiusIdx && path[0].layerIdx == path[1].layerIdx)
-                                transform.RotateAround(planet.transform.position, Vector3.forward, step * -Mathf.Sign(angleDiff));
-                            else transform.RotateAround(planet.transform.position, Vector3.forward, angleDiff);
+                            transform.RotateAround(planet.transform.position, Vector3.forward, -angleDiff);
                             lastCurrentCell = path[0];
                             path.RemoveAt(0);
                         }
@@ -287,41 +273,10 @@ public class Creature : MonoBehaviour
                         }
                         else transform.position += transform.up * step * Mathf.Sign(distanceDiff);
                     }
-                    //z walk
-                    else if (Mathf.Abs(path[0].layerIdx - lastCurrentCell.layerIdx) == 1 && path[0].radiusIdx == lastCurrentCell.radiusIdx && path[0].angleIdx == lastCurrentCell.angleIdx)
+                    else if (IsJumpStep(lastCurrentCell, path[0]))
                     {
-                        //Debug.Log("z");
-                        float step = walkSpeed * TimeManager.deltaTime;
-                        float distanceDiff = path[0].position.z - transform.position.z;
-                        //Debug.Log(distanceDiff + " " + step);
-                        if (Mathf.Abs(distanceDiff) <= step)
-                        {
-                            if (path.Count > 1 && Mathf.Abs(path[0].layerIdx - lastCurrentCell.layerIdx) == 1 && path[0].radiusIdx == path[1].radiusIdx && path[0].angleIdx == path[1].angleIdx)
-                                transform.position += transform.forward * step * Mathf.Sign(distanceDiff);
-                            else transform.position += transform.forward * distanceDiff;
-                            lastCurrentCell = path[0];
-                            path.RemoveAt(0);
-
-                            baseUnit.ChangeLayer(gameObject, LayerMask.NameToLayer(lastCurrentCell.layerIdx.ToString()));
-                        }
-                        else transform.position += transform.forward * step * Mathf.Sign(distanceDiff);
-                    }
-                    else if (path[0].layerIdx == lastCurrentCell.layerIdx && Mathf.Abs(path[0].radiusIdx - lastCurrentCell.radiusIdx) == 1 && Mathf.Abs(path[0].angleIdx - lastCurrentCell.angleIdx) == 1)
-                    {
-                        //Debug.Log("d");
-                        Vector3 force = Vector3.zero;
-                        //force = MathEx.CalculateInitialVelocity(lastCurrentCell.transform.position, path[0].transform.position, planet.gravity, planet.transform.position);
-                        force = MathEx.CalculateInitialVelocity(transform.position, path[0].position + (Vector3)MathEx.RotateVector2(new Vector3(0, -planet.cellHeight / 2 + creatureHeight), Mathf.Deg2Rad * angle), planet.gravity * TimeManager.timeScale, planet.transform.position);
-                        AddForce(force * 0.95f);
-
-                    }
-                    else if (Mathf.Abs(path[0].layerIdx - lastCurrentCell.layerIdx) == 1 && Mathf.Abs(path[0].radiusIdx - lastCurrentCell.radiusIdx) == 1 && path[0].angleIdx == lastCurrentCell.angleIdx)
-                    {
-                        Vector3 force = Vector3.zero;
-                        force = MathEx.CalculateInitialVelocity(transform.position, path[0].position + (Vector3)MathEx.RotateVector2(new Vector3(0, -planet.cellHeight / 2 + creatureHeight), Mathf.Deg2Rad * angle), planet.gravity * TimeManager.timeScale, planet.transform.position);
-                        force.z = 0f;
-                        AddForce(force * 0.95f);
-                        isChangeLayerAtVertex = true;
+                        if (!StartPathJump(lastCurrentCell, path[0])) CancelTask();
+                        break;
                     }
                     else if (path[0].layerIdx == lastCurrentCell.layerIdx && path[0].radiusIdx == lastCurrentCell.radiusIdx && path[0].angleIdx == lastCurrentCell.angleIdx)
                     {
@@ -334,6 +289,7 @@ public class Creature : MonoBehaviour
                         float angleDiff = Mathf.DeltaAngle(targetAngle, currentAngle);
                         if (Mathf.Abs(angleDiff) <= step)
                         {
+                            transform.RotateAround(planet.transform.position, Vector3.forward, -angleDiff);
                             lastCurrentCell = path[0];
                             path.RemoveAt(0);
                         }
@@ -362,6 +318,9 @@ public class Creature : MonoBehaviour
                             ChangeCreatureState(CreatureState.MineStone);
                             break;
                         case TaskType.Build:
+                            StartConstruction();
+                            break;
+                        case TaskType.Demolish:
                             ChangeCreatureState(CreatureState.Build);
                             break;
                         case TaskType.Craft:
@@ -371,100 +330,13 @@ public class Creature : MonoBehaviour
                             ChangeCreatureState(CreatureState.Research);
                             break;
                         case TaskType.MoveItem:
-                            if (task.baseUnits[0] is PlacedObject)
+                            if (task.isHaul) ContinueHaul();
+                            else
                             {
-                                PlacedObject moveItemPlacedObject = task.baseUnits[0] as PlacedObject;
-                                if (reservedItem.isPickedUp)
-                                {
-                                    //Debug.Log(2);
-                                    moveItemPlacedObject.AddItem(reservedItem);
-                                    //UnbindReservedItem();
-                                    if (moveItemPlacedObject.requiredItemTypes.Count != 0)
-                                    {
-                                        List<Cell> moveItemTempPath = PathToClosetItem(moveItemPlacedObject.requiredItemTypes, planet.warehouseModules, out reservedItem, out reservedWarehouseModule);
-                                        if (reservedItem == null && reservedWarehouseModule == null)
-                                        {
-                                            if (moveItemPlacedObject != null) moveItemPlacedObject.CancelMoveItemTask();
-                                        }
-                                        else
-                                        {
-                                            //if (reservedWarehouseModule != null) reservedItem = reservedWarehouseModule.ReserveItem(reservedWarehouseModule.AvailableItemTypes(moveItemPlacedObject.requiredItemTypes)[0]);
-
-                                            path = moveItemTempPath;
-                                            ChangeCreatureState(CreatureState.Walk);
-                                            reservedItem.reserver = this;
-                                        }
-                                    }
-                                    else
-                                    {
-                                        CancelTaskWithoutFindTask();
-                                        ChangeCreatureState(CreatureState.Idle);
-                                    }
-                                }
-                                else
-                                {
-                                    PickUpItem(reservedItem);
-                                    SetTargetCell(moveItemPlacedObject.currentCell);
-                                    if (reservedWarehouseModule != null)
-                                    {
-                                        reservedWarehouseModule.RemoveItem(reservedItem.itemType);
-                                        reservedWarehouseModule = null;
-                                    }
-                                }
-                            }
-                            else if (task.baseUnits[0] is Item)
-                            {
-                                Item weapon = task.baseUnits[0] as Item;
+                                Item weapon = (Item)task.baseUnits[0];
                                 ArmWeapon(weapon.itemType);
                                 CancelTaskWithoutFindTask();
                                 weapon.DestoryBaseUnit();
-                            }
-                            else
-                            {
-                                WarehouseModule warehouseModule = task.baseUnits[0].GetComponent<WarehouseModule>();
-                                if (reservedItem.isPickedUp)
-                                {
-                                    ItemType tempItemType = reservedItem.itemType;
-                                    reservedItem.DestoryBaseUnit();
-                                    warehouseModule.AddItem(tempItemType);
-                                    if (warehouseModule.isChangeTaskFrame)
-                                    {
-                                        CancelTaskWithoutFindTask();
-                                        ChangeCreatureState(CreatureState.Idle);
-                                    }
-                                    else
-                                    {
-                                        if (warehouseModule.IsFull())
-                                        {
-                                            ChangeCreatureState(CreatureState.Idle);
-                                            TaskManager.instance.RemoveTask(warehouseModule.moveItemTask);
-                                            break;
-                                        }
-
-                                        List<Cell> moveItemTempPath = null;
-                                        if (warehouseModule.GetComponent<BillModule>() == null) moveItemTempPath = PathToClosetItem(warehouseModule.neededItemTypes, out reservedItem);
-                                        else
-                                        {
-                                            List<WarehouseModule> tempWarehouseModules = new List<WarehouseModule>(planet.warehouseModules);
-                                            tempWarehouseModules.Remove(warehouseModule);
-
-                                            moveItemTempPath = PathToClosetItem(warehouseModule.neededItemTypes, tempWarehouseModules, out reservedItem, out reservedWarehouseModule);
-                                        }
-                                        //if (reservedWarehouseModule != null) reservedItem = reservedWarehouseModule.ReserveItem(reservedWarehouseModule.AvailableItemTypes(warehouseModule.neededItemTypes)[0]);
-                                        if (reservedItem == null) warehouseModule.CancelMoveItemTask();
-                                        else
-                                        {
-                                            path = moveItemTempPath;
-                                            ChangeCreatureState(CreatureState.Walk);
-                                            reservedItem.reserver = this;
-                                        }
-                                    }
-                                }
-                                else
-                                {
-                                    PickUpItem(reservedItem);
-                                    SetTargetCell(warehouseModule.baseUnit.currentCell);
-                                }
                             }
                             break;
 
@@ -511,8 +383,8 @@ public class Creature : MonoBehaviour
         {
             if (rp.IsAvailable())
             {
-                List<Cell> tempPath1 = planet.FindPath(currentCell, rp.building.currentCell);
-                float tempCost1 = planet.GetPathLength(tempPath1);
+                List<Cell> tempPath1 = FindMovementPath(currentCell, rp.building.currentCell);
+                float tempCost1 = GetTravelSeconds(tempPath1);
                 if (tempCost1 < tempCost)
                 {
                     tempCost = tempCost1;
@@ -538,11 +410,11 @@ public class Creature : MonoBehaviour
     public void EndSleep()
     {
         ChangeCreatureState(CreatureState.Idle);
-        FindTask();
         sleepTip.SetActive(false);
 
-        restPoint.RemoveCreature(this);
+        if (restPoint != null) restPoint.RemoveCreature(this);
         restPoint = null;
+        TaskManager.instance.RequestTaskSearch();
     }
     public void RefreshBaseUnitInfoPanel()
     {
@@ -551,9 +423,23 @@ public class Creature : MonoBehaviour
     public void LateUpdate()
     {
         isSettingTask = false;
+
+        if (selectionFrame == null || !selectionFrame.gameObject.activeSelf) return;
+
+        // Fall and left-facing animations scale the root. Keep the selection frame at its authored size and offset.
+        Vector3 bodyScale = transform.localScale;
+        if (Mathf.Approximately(bodyScale.x, 0f) || Mathf.Approximately(bodyScale.y, 0f) || Mathf.Approximately(bodyScale.z, 0f)) return;
+        Vector3 inverseScale = new Vector3(1f / bodyScale.x, 1f / bodyScale.y, 1f / bodyScale.z);
+        selectionFrame.localPosition = Vector3.Scale(selectionFramePosition, inverseScale);
+        selectionFrame.localScale = Vector3.Scale(selectionFrameScale, inverseScale);
     }
     public void ChangeCreatureState(CreatureState cs)
     {
+        if (cs == CreatureState.Air && creatureState != CreatureState.Air)
+        {
+            peakFallRow = GetFallRow(transform.position);
+            if (task.taskType == TaskType.None) TaskManager.instance.RequestTaskSearch();
+        }
         transform.localScale = Vector3.one;
         creatureState = cs;
         switch (cs)
@@ -580,10 +466,17 @@ public class Creature : MonoBehaviour
                 animator.Play("PunchStone" + dir, 0, 0f);
                 break;
             case CreatureState.Air:
+                peakFallRow = Mathf.Max(peakFallRow, GetFallRow(transform.position));
                 animator.Play("Fall", 0, 0f);
                 break;
             case CreatureState.Build:
-                animator.Play("Build", 0, 0f);
+                string buildAnimation = "Build";
+                if (task.taskType == TaskType.Build && constructionFacesLeft)
+                {
+                    transform.localScale = new Vector3(-1, 1, 1);
+                    buildAnimation = "PunchStoneLeft";
+                }
+                animator.Play(buildAnimation, 0, 0f);
                 break;
             case CreatureState.Craft:
                 animator.Play("Craft", 0, 0f);
@@ -602,7 +495,8 @@ public class Creature : MonoBehaviour
     }
     public void MineStone()
     {
-        stone.MineStone(progressPreMineStone);
+        if (creatureState == CreatureState.Build) BuildPlacedObject();
+        else if (creatureState == CreatureState.MineStone && stone != null) stone.MineStone(progressPreMineStone);
     }
     public void Craft()
     {
@@ -614,7 +508,322 @@ public class Creature : MonoBehaviour
     }
     public void BuildPlacedObject()
     {
-        ((PlacedObject)task.baseUnits[0]).BuildPlacedObject(processPerBuildPlacedObject);
+        if (creatureState != CreatureState.Build) return;
+        if (task.taskType == TaskType.Build)
+        {
+            PlacedObject blueprint = (PlacedObject)task.baseUnits[0];
+            if (blueprint.task == task && CanWorkFromConstructionCell(blueprint))
+                blueprint.BuildPlacedObject(processPerBuildPlacedObject);
+            else CancelTask();
+        }
+        else if (task.taskType == TaskType.Demolish)
+            ((Demolishable)task.baseUnits[0]).DemolishHit(this);
+    }
+    private bool CanWorkFromConstructionCell(PlacedObject blueprint)
+    {
+        Cell stand = currentCell;
+        return stand != null && stand == constructionStandCell && stand.building?.isBlock != true &&
+            stand.neighbourCellNodes[1].cell?.canStand == true && constructionTargetCell?.placedObject == blueprint;
+    }
+    private void StartConstruction()
+    {
+        PlacedObject blueprint = (PlacedObject)task.baseUnits[0];
+        if (blueprint.task != task || !CanWorkFromConstructionCell(blueprint))
+        {
+            CancelTask();
+            return;
+        }
+
+        float stanceAngle = constructionStandCell.angleIdx * planet.cellIntervalAngle + walkAngleOffset;
+        transform.RotateAround(planet.transform.position, Vector3.forward, Mathf.DeltaAngle(currentAngle, stanceAngle));
+        ChangeCreatureState(CreatureState.Build);
+    }
+    private bool AreAnglesAdjacent(Cell a, Cell b)
+    {
+        int difference = Mathf.Abs(a.angleIdx - b.angleIdx);
+        return difference == 1 || difference == planet.circleCellNumber - 1;
+    }
+    private bool IsJumpStep(Cell from, Cell to)
+    {
+        return from.layerIdx != to.layerIdx ||
+            (from.radiusIdx != to.radiusIdx && from.angleIdx != to.angleIdx);
+    }
+    private static bool IsJumpHeightAllowed(Cell from, Cell to)
+    {
+        int height = to.radiusIdx - from.radiusIdx;
+        return height >= -MaxJumpDownCells && height <= MaxJumpUpCells;
+    }
+    private bool CanLandOn(Cell cell)
+    {
+        return cell.neighbourCellNodes[1].cell?.canStand == true && cell.building?.isBlock != true;
+    }
+    private Vector3 GetStandingPosition(Cell cell)
+    {
+        Cell ground = cell.neighbourCellNodes[1].cell;
+        Vector3 up = cell.rotation * Vector3.up;
+        float radius = planet.CellRadiusDistance(ground.radiusIdx) + planet.CellHeight(ground.radiusIdx) * 0.5f + creatureHeight;
+        Vector3 position = planet.transform.position + up * radius;
+        position.z = cell.position.z;
+        return position;
+    }
+    private bool IsJumpPositionClear(Vector3 position)
+    {
+        Vector2 up = ((Vector2)(position - planet.transform.position)).normalized;
+        Vector3 feet = position - (Vector3)(up * (creatureHeight - 0.03f));
+        return planet.PosToCell(position)?.building?.isBlock != true &&
+            planet.PosToCell(feet)?.building?.isBlock != true;
+    }
+    private bool IsJumpSegmentClear(MathEx.JumpTrajectory trajectory, float from, float to)
+    {
+        float maxSpeed = Mathf.Max(trajectory.VelocityAt(from).magnitude, trajectory.VelocityAt(to).magnitude);
+        float samplesByDistance = maxSpeed * trajectory.duration / (planet.cellHeight * 0.2f);
+        int samples = Mathf.Max(1, Mathf.CeilToInt((to - from) * Mathf.Max(24f, samplesByDistance)));
+        for (int i = 1; i <= samples; i++)
+        {
+            if (!IsJumpPositionClear(trajectory.PositionAt(Mathf.Lerp(from, to, (float)i / samples)))) return false;
+        }
+        return true;
+    }
+    private bool TryPlanJump(Vector3 start, Cell target, out MathEx.JumpTrajectory trajectory)
+    {
+        trajectory = default;
+        if (!CanLandOn(target)) return false;
+
+        Vector3 end = GetStandingPosition(target);
+        if (planet.PosToCell(end) != target) return false;
+
+        Vector2 up = ((Vector2)(start - planet.transform.position)).normalized +
+            ((Vector2)(end - planet.transform.position)).normalized;
+        up.Normalize();
+        float rise = Mathf.Abs(Vector2.Dot(end - start, up));
+        float height = Mathf.Max(0.28f, rise * 0.5f + 0.08f);
+        float heightStep = planet.cellHeight * 0.2f;
+        for (int attempt = 0; attempt < 5; attempt++)
+        {
+            trajectory = new MathEx.JumpTrajectory(start, end, up, height + attempt * heightStep, planet.gravity);
+            int highest = Mathf.Max(GetFallRow(start), GetFallRow(trajectory.PositionAt(trajectory.apex)));
+            if (hp <= GetLandingDamage(highest, target)) return false;
+            if (IsJumpSegmentClear(trajectory, 0f, 1f)) return true;
+        }
+        return false;
+    }
+    private IEnumerable<Cell> GetMovementNeighbours(Cell from)
+    {
+        foreach (Cell neighbor in from.GetNeighbours()) yield return neighbor;
+        if (!CanLandOn(from)) yield break;
+
+        for (int i = 2; i < from.neighbourCellNodes.Length; i++)
+        {
+            Cell side = from.neighbourCellNodes[i].cell;
+            if (side == null || CanLandOn(side)) continue;
+            for (Cell below = side; below != null && IsJumpHeightAllowed(from, below) && below.building?.isBlock != true;
+                below = below.neighbourCellNodes[1].cell)
+            {
+                if (!CanLandOn(below)) continue;
+                if (from.radiusIdx - below.radiusIdx > 1) yield return below;
+                break;
+            }
+        }
+    }
+    private List<Cell> FindMovementPath(Cell start, Cell target)
+    {
+        return target == null ? null : FindFastestPath(start, new[] { target });
+    }
+    private List<Cell> FindFastestPath(Cell start, ICollection<Cell> targets)
+    {
+        return planet.FindPathToClosest(start, targets, GetMovementNeighbours, GetMovementStepSeconds);
+    }
+    private float GetMovementStepSeconds(Cell from, Cell to)
+    {
+        if (IsJumpStep(from, to))
+        {
+            if (IsJumpHeightAllowed(from, to) && CanLandOn(from) &&
+                TryPlanJump(GetStandingPosition(from), to, out MathEx.JumpTrajectory jump))
+                return jump.duration;
+            return float.PositiveInfinity;
+        }
+
+        float fromRadius = planet.CellRadiusDistance(from.radiusIdx);
+        if (from.radiusIdx != to.radiusIdx)
+            return Mathf.Abs(planet.CellRadiusDistance(to.radiusIdx) - fromRadius) / climbSpeed;
+
+        return planet.cellIntervalAngle * Mathf.Deg2Rad * fromRadius / walkSpeed;
+    }
+    private bool StartPathJump(Cell from, Cell target)
+    {
+        if (!IsJumpHeightAllowed(from, target)) return false;
+
+        if (!TryPlanJump(transform.position, target, out pathJump))
+        {
+            if (!CanLandOn(from)) return false;
+            Vector3 takeoff = GetStandingPosition(from);
+            if (!TryPlanJump(takeoff, target, out pathJump)) return false;
+            transform.position = takeoff;
+        }
+
+        jumpTarget = target;
+        jumpTime = 0f;
+        velocity = pathJump.VelocityAt(0f);
+        ChangeCreatureState(CreatureState.Air);
+        return true;
+    }
+
+    private int GetFallRow(Vector3 position)
+    {
+        return planet.CellRadiusFromDistance(Vector2.Distance(position, planet.transform.position));
+    }
+
+    private static int GetLandingDamage(int highestRow, Cell landing)
+    {
+        return highestRow - landing.radiusIdx > SafeFallCells ? FallDamage : 0;
+    }
+
+    private bool AdvanceFall(ref Vector3 position, ref Vector3 speed, float elapsed, out Cell landing)
+    {
+        Vector2 center = planet.transform.position;
+        Vector2 direction = ((Vector2)position - center).normalized;
+        speed -= (Vector3)direction * (planet.gravity * elapsed);
+        speed.z = 0f;
+        Vector3 next = position + speed * elapsed;
+        landing = null;
+        float fromRadius = Vector2.Distance(position, center);
+        float toRadius = Vector2.Distance(next, center);
+        if (toRadius <= fromRadius && Vector2.Dot(speed, direction) < 0f)
+        {
+            int layer = Mathf.RoundToInt(position.z);
+            int top = Mathf.Min(planet.outerRadius - 1, planet.CellRadiusFromDistance(fromRadius));
+            int bottom = Mathf.Max(planet.innerRadius, planet.CellRadiusFromDistance(toRadius) - 2);
+            for (int row = top; layer >= 0 && layer < planet.LayerCount && row >= bottom; row--)
+            {
+                float contactRadius = planet.CellRadiusDistance(row) + planet.CellHeight(row) * 0.5f + creatureHeight;
+                if (contactRadius > fromRadius + 0.06f || contactRadius < toRadius) continue;
+
+                float fraction = Mathf.InverseLerp(fromRadius, toRadius, contactRadius);
+                Vector2 contactDir = ((Vector2)Vector3.Lerp(position, next, fraction) - center).normalized;
+                float angle = Mathf.Repeat(Mathf.Atan2(contactDir.y, contactDir.x) * Mathf.Rad2Deg + planet.cellIntervalAngle * 0.5f, 360f);
+                int column = (int)(angle / planet.cellIntervalAngle) % planet.circleCellNumber;
+                if (row + 1 >= planet.outerRadius) continue;
+                Cell candidate = planet.grid[row + 1, column, layer];
+                if (candidate == null || !CanLandOn(candidate)) continue;
+
+                Vector2 contact = center + contactDir * contactRadius;
+                position = new Vector3(contact.x, contact.y, layer);
+                landing = candidate;
+                return true;
+            }
+        }
+
+        position = next;
+        return false;
+    }
+
+    private void UpdateFreeFall()
+    {
+        float remainingTime = TimeManager.deltaTime;
+        Vector3 position = transform.position;
+        while (remainingTime > 0f)
+        {
+            float elapsed = Mathf.Min(remainingTime, FallStep);
+            if (AdvanceFall(ref position, ref velocity, elapsed, out Cell landing))
+            {
+                transform.position = position;
+                FinishLanding(landing);
+                return;
+            }
+            peakFallRow = Mathf.Max(peakFallRow, GetFallRow(position));
+            remainingTime -= elapsed;
+        }
+        transform.position = position;
+    }
+
+    private bool TryPredictLanding(out Cell landing, out float seconds)
+    {
+        if (jumpTarget != null && CanLandOn(jumpTarget))
+        {
+            landing = jumpTarget;
+            seconds = Mathf.Max(0f, pathJump.duration - jumpTime);
+            return true;
+        }
+
+        Vector3 position = transform.position;
+        Vector3 speed = velocity;
+        for (int step = 1; step <= 720; step++)
+        {
+            if (AdvanceFall(ref position, ref speed, FallStep, out landing))
+            {
+                seconds = step * FallStep;
+                return true;
+            }
+            if (GetFallRow(position) < planet.innerRadius) break;
+        }
+        landing = null;
+        seconds = 0f;
+        return false;
+    }
+    private void UpdatePathJump()
+    {
+        float elapsed = Mathf.Min(jumpTime + TimeManager.deltaTime, pathJump.duration);
+        float progress = elapsed / pathJump.duration;
+        if (!CanLandOn(jumpTarget) || !IsJumpSegmentClear(pathJump, jumpTime / pathJump.duration, progress))
+        {
+            jumpTarget = null;
+            CancelTaskWithoutFindTask();
+            ChangeCreatureState(CreatureState.Air);
+            return;
+        }
+
+        Vector3 next = pathJump.PositionAt(progress);
+        if (transform.position.z != next.z)
+            baseUnit.ChangeLayer(gameObject, LayerMask.NameToLayer(Mathf.RoundToInt(next.z).ToString()));
+        transform.position = next;
+        velocity = pathJump.VelocityAt(progress);
+        peakFallRow = Mathf.Max(peakFallRow, GetFallRow(next));
+        if (jumpTime < pathJump.duration * pathJump.apex && progress >= pathJump.apex)
+            peakFallRow = Mathf.Max(peakFallRow, GetFallRow(pathJump.PositionAt(pathJump.apex)));
+        jumpTime = elapsed;
+        if (elapsed < pathJump.duration) return;
+
+        Cell landed = jumpTarget;
+        jumpTarget = null;
+        FinishLanding(landed);
+    }
+
+    private void FinishLanding(Cell landed)
+    {
+        lastCurrentCell = landed;
+        velocity = Vector3.zero;
+        transform.rotation = landed.rotation;
+        hp = Mathf.Max(0, hp - GetLandingDamage(peakFallRow, landed));
+        if (hp == 0)
+        {
+            CancelTaskWithoutFindTask();
+            TaskManager.instance.creatures.Remove(this);
+            TaskManager.instance.RequestTaskSearch();
+            TimeManager.instance.ChangeTimeScaleEvent.RemoveListener(OnTimeScaleChange);
+            QtreeManager.instance.baseUnits.Remove(baseUnit);
+            baseUnit.DestoryBaseUnit();
+            return;
+        }
+
+        GameObject groundEffect = Instantiate(groundEffectPrefab, groundEffectPos.position, transform.rotation);
+        groundEffect.transform.GetChild(0).gameObject.layer = gameObject.layer;
+
+        if (taskPendingLanding && TaskManager.instance.tasks.Contains(task))
+        {
+            taskPendingLanding = false;
+            ChangeCreatureState(CreatureState.Idle);
+            BeginTaskMovement();
+        }
+        else if (path.Count > 0 && path[0] == landed)
+        {
+            if (path.Count > 1 || Mathf.Approximately(walkAngleOffset, 0f)) path.RemoveAt(0);
+            ChangeCreatureState(CreatureState.Walk);
+        }
+        else
+        {
+            ChangeCreatureState(CreatureState.Idle);
+            CancelTask();
+        }
     }
     public void PickUpItem(Item it)
     {
@@ -626,18 +835,23 @@ public class Creature : MonoBehaviour
     }
     public void SetTargetCell(Cell tc)
     {
-        List<Cell> temp = planet.FindPath(planet.PosToCell(transform.position), tc);
-        SetPath(temp);
+        List<Cell> temp = FindMovementPath(planet.PosToCell(transform.position), tc);
+        if (temp == null) CancelTaskWithoutFindTask();
+        else SetPath(temp);
     }
     public void SetPath(List<Cell> p)
     {
-        if (p != null)
-        {
-            path = p;
-            ChangeCreatureState(CreatureState.Walk);
-        }
+        if (p == null || p.Count == 0) return;
+
+        path = p;
+        lastCurrentCell = path[0];
+        if (path.Count > 1 && AreAnglesAdjacent(path[0], path[1]) &&
+            path[0].radiusIdx == path[1].radiusIdx && path[0].layerIdx == path[1].layerIdx)
+            path.RemoveAt(0);
+
+        ChangeCreatureState(CreatureState.Walk);
     }
-    public void SetTask(Task t, float c)
+    private void SetTask(Task t, float c, HaulPlan haulPlan)
     {
         if (t.taskType == TaskType.None)
         {
@@ -646,11 +860,25 @@ public class Creature : MonoBehaviour
         }
         //Debug.Log(Time.tim;
         Debug.Log(t.taskType + " " + gameObject.name + " " + Time.time);
+        if (task != t && TaskManager.instance.taskToCreatureTaskNodes.TryGetValue(task, out List<CreatureTaskNode> previousAssignments))
+            previousAssignments.RemoveAll(node => node.creature == this);
         isSettingTask = true;
         task = t;
-        walkAngleOffset = 0;
-        if (!TaskManager.instance.sharedTaskTypes.Contains(t.taskType)) TaskManager.instance.taskToCreatureTaskNodes[t].Clear();
+        if (!IsSharedTask(t)) TaskManager.instance.taskToCreatureTaskNodes[t].Clear();
         TaskManager.instance.taskToCreatureTaskNodes[t].Add(new CreatureTaskNode(this, c));
+        if (haulPlan != null)
+        {
+            reservedWarehouseModule = haulPlan.source;
+            reservedItem = haulPlan.source != null ? haulPlan.source.ReserveItem(haulPlan.itemType) : haulPlan.item;
+            reservedItem.reserver = this;
+        }
+        taskPendingLanding = creatureState == CreatureState.Air;
+        if (!taskPendingLanding) BeginTaskMovement();
+    }
+
+    private void BeginTaskMovement()
+    {
+        walkAngleOffset = 0;
         //Debug.Log("SetTask" + " " + task.taskType + " " + Time.time);
         switch (task.taskType)
         {
@@ -686,57 +914,46 @@ public class Creature : MonoBehaviour
                 researchBench = task.baseUnits[0].GetComponent<ResearchBench>();
                 break;
             case TaskType.MoveItem:
-                if (task.baseUnits[0] is PlacedObject)
+                SetTargetCell(task.isHaul ? reservedItem?.currentCell : task.baseUnits[0].currentCell);
+                break;
+            case TaskType.Build:
+                PlacedObject blueprint = (PlacedObject)task.baseUnits[0];
+                List<Cell> constructionPath = blueprint.FindConstructionPath(currentCell, out constructionTargetCell, FindFastestPath);
+                if (constructionPath == null)
                 {
-                    PlacedObject moveItemPlacedObject = task.baseUnits[0] as PlacedObject;
-                    List<Cell> buildTempPath = PathToClosetItem(moveItemPlacedObject.requiredItemTypes, planet.warehouseModules, out reservedItem, out reservedWarehouseModule);
-                    if (reservedItem == null && reservedWarehouseModule == null) moveItemPlacedObject.CancelMoveItemTask();
-                    else
-                    {
-                        path = buildTempPath;
-                        ChangeCreatureState(CreatureState.Walk);
-                        //if (reservedWarehouseModule != null) reservedItem = reservedWarehouseModule.ReserveItem(moveItemPlacedObject.requiredItemTypes.GetIntersection(reservedWarehouseModule.itemTypeToNumber.Keys)[0]);
-                        reservedItem.reserver = this;
-                    }
+                    CancelTaskWithoutFindTask();
+                    return;
                 }
-                else if (task.baseUnits[0] is Item)
+                constructionStandCell = constructionPath[constructionPath.Count - 1];
+                float standAngle = constructionStandCell.angleIdx * planet.cellIntervalAngle;
+                if (constructionStandCell == constructionTargetCell)
                 {
-                    Item weaponItem = task.baseUnits[0] as Item;
-                    List<Cell> armPath = planet.FindPath(currentCell, weaponItem.currentCell);
-                    path = armPath;
-                    ChangeCreatureState(CreatureState.Walk);
-                    weaponItem.reserver = this;
+                    float approachAngle = constructionPath.Count > 1
+                        ? constructionPath[constructionPath.Count - 2].angleIdx * planet.cellIntervalAngle
+                        : currentAngle;
+                    float edge = Mathf.DeltaAngle(standAngle, approachAngle) >= 0f ? 1f : -1f;
+                    constructionFacesLeft = edge < 0f;
+                    walkAngleOffset = edge * planet.cellIntervalAngle * 0.25f;
                 }
                 else
                 {
-                    WarehouseModule warehouseModule = task.baseUnits[0].GetComponent<WarehouseModule>();
-                    List<ItemType> tempItemTypes = new List<ItemType>();
-                    if (warehouseModule.isAllItemTypesNeeded) foreach (ItemType itt in Enum.GetValues(typeof(ItemType)))
-                        {
-                            if (!PoolManager.instance.weaponItemTypes.Contains(itt)) tempItemTypes.Add(itt);
-                        }
-                    else tempItemTypes = new List<ItemType>(warehouseModule.neededItemTypes);
-                    List<WarehouseModule> tempWarehouseModules = new List<WarehouseModule>();
-                    if (warehouseModule.GetComponent<BillModule>() != null)
-                    {
-                        tempWarehouseModules = new List<WarehouseModule>(planet.warehouseModules);
-                        tempWarehouseModules.Remove(warehouseModule);
-                    }
-                    List<Cell> moveItemTempPath = PathToClosetItem(tempItemTypes, tempWarehouseModules, out reservedItem, out reservedWarehouseModule);
-                    if (reservedItem == null) warehouseModule.CancelMoveItemTask();
-                    else
-                    {
-                        path = moveItemTempPath;
-                        ChangeCreatureState(CreatureState.Walk);
-                        reservedItem.reserver = this;
-                    }
+                    float targetAngle = constructionTargetCell.angleIdx * planet.cellIntervalAngle;
+                    float turn = Mathf.DeltaAngle(standAngle, targetAngle);
+                    constructionFacesLeft = turn > 0f;
+                    walkAngleOffset = Mathf.Sign(turn) * planet.cellIntervalAngle * 0.4f;
                 }
+                SetPath(constructionPath);
                 break;
-            case TaskType.Build:
-                SetTargetCell(task.baseUnits[0].currentCell);
+            case TaskType.Demolish:
+                List<Cell> demolishPath = ((Demolishable)task.baseUnits[0]).FindDemolishPath(currentCell, FindFastestPath);
+                if (demolishPath == null)
+                {
+                    CancelTaskWithoutFindTask();
+                    return;
+                }
+                SetPath(demolishPath);
                 break;
         }
-        path.Insert(0, currentCell);
         /*
         string temp = "";
         foreach (var cell in path) temp += cell.radiusIdx + " " + cell.angleIdx + " " + cell.layerIdx + " | ";
@@ -745,10 +962,17 @@ public class Creature : MonoBehaviour
     }
     public void FindTask()
     {
+        if (hp == 0 || !isActiveAndEnabled) return;
         if (task.taskType != TaskType.None && !isSettingTask) return;
-        if (creatureState == CreatureState.Air || creatureState == CreatureState.Sleep || restPoint != null) return;
+        if (creatureState == CreatureState.Sleep || restPoint != null) return;
 
-        if (currentCell != null && currentCell.neighbourCellNodes[1].cell.canStand == false && creatureState != CreatureState.Air)
+        Cell routeStart = currentCell;
+        float landingSeconds = 0f;
+        if (creatureState == CreatureState.Air)
+        {
+            if (!TryPredictLanding(out routeStart, out landingSeconds)) return;
+        }
+        else if (routeStart?.neighbourCellNodes[1].cell?.canStand != true)
         {
             CancelTaskWithoutFindTask();
             ChangeCreatureState(CreatureState.Air);
@@ -761,222 +985,250 @@ public class Creature : MonoBehaviour
         //float tempDis = float.MaxValue;
         Task tempTask = new Task(TaskType.None, new BaseUnit[0]);
         float tempCost = float.MaxValue;
-        List<Task> priorityTasks = new List<Task>();
-        List<Task> normalTasks = new List<Task>();
-        List<Task> tasks = new List<Task>();
+        HaulPlan bestHaul = null;
         Creature tempCreature = null;
-        foreach (var t in TaskManager.instance.tasks)
+        Vector2 bestPunchDirection = Vector2.zero;
+
+        foreach (Task t in TaskManager.instance.tasks)
         {
-            if (t == task) continue;
-            //Debug.Log(t.taskType + " " + t.baseUnits[0].transform.position);
-            //Debug.Log(TaskManager.instance.taskToCreatureTaskNodes.ContainsKey(t));
-            //Debug.Log(TaskManager.instance.taskToCreatureTaskNodes[t].Count > 0);
-            if (TaskManager.instance.taskToCreatureTaskNodes.ContainsKey(t) && TaskManager.instance.taskToCreatureTaskNodes[t].Count > 0 && !TaskManager.instance.taskToCreatureTaskNodes[t][0].creature.isSettingTask) continue;
+            if (t == task || t.baseUnits.Length == 0 || t.baseUnits[0] == null) continue;
+            List<CreatureTaskNode> assigned = TaskManager.instance.taskToCreatureTaskNodes[t];
+            CreatureTaskNode incumbent = !IsSharedTask(t) && assigned.Count > 0 ? assigned[0] : null;
+            if (incumbent != null && !incumbent.creature.isSettingTask) continue;
             if (t.taskType == TaskType.MoveItem && t.baseUnits[0] is Item && professionType != ProfessionType.None) continue;
-            tasks.Add(t);
-            if (priorityTaskTypes.Contains(t.taskType)) priorityTasks.Add(t);
-            else normalTasks.Add(t);
-        }
 
-        punchStoneDirection = Vector2.zero;
-        Vector2 tempPunchStoneDirection = Vector2.zero;
-
-        foreach (var t in tasks)
-        {
-            tempPunchStoneDirection = Vector2.zero;
+            Vector2 tempPunchStoneDirection = Vector2.zero;
+            HaulPlan haul = null;
             List<Cell> tempPath = null;
             //Debug.Log(t.taskType + " " + t.baseUnits[0].transform.position);
             switch (t.taskType)
             {
+                case TaskType.MoveItem when t.isHaul:
+                    haul = FindHaulPlan(t, routeStart, assigned);
+                    break;
+                case TaskType.Build:
+                    tempPath = ((PlacedObject)t.baseUnits[0]).FindConstructionPath(routeStart, out _, FindFastestPath);
+                    break;
+                case TaskType.Demolish:
+                    tempPath = ((Demolishable)t.baseUnits[0]).FindDemolishPath(routeStart, FindFastestPath);
+                    break;
                 case TaskType.MineStone:
-                    tempPath = planet.FindPath(currentCell, t.baseUnits[0].currentCell.neighbourCellNodes[0].cell);
+                    tempPath = FindMovementPath(routeStart, t.baseUnits[0].currentCell.neighbourCellNodes[0].cell);
                     tempPunchStoneDirection = Vector2.down;
-                    List<Cell> tempPath1 = planet.FindPath(currentCell, t.baseUnits[0].currentCell.neighbourCellNodes[2].cell);
-                    if (planet.GetPathLength(tempPath1) < planet.GetPathLength(tempPath))
+                    List<Cell> tempPath1 = FindMovementPath(routeStart, t.baseUnits[0].currentCell.neighbourCellNodes[2].cell);
+                    if (GetTravelSeconds(tempPath1) < GetTravelSeconds(tempPath))
                     {
                         tempPath = new List<Cell>(tempPath1);
                         tempPunchStoneDirection = Vector2.right;
                     }
-                    tempPath1 = planet.FindPath(currentCell, t.baseUnits[0].currentCell.neighbourCellNodes[3].cell);
-                    if (planet.GetPathLength(tempPath1) < planet.GetPathLength(tempPath))
+                    tempPath1 = FindMovementPath(routeStart, t.baseUnits[0].currentCell.neighbourCellNodes[3].cell);
+                    if (GetTravelSeconds(tempPath1) < GetTravelSeconds(tempPath))
                     {
                         tempPath = new List<Cell>(tempPath1);
                         tempPunchStoneDirection = Vector2.left;
                     }
                     break;
                 default:
-                    tempPath = planet.FindPath(currentCell, t.baseUnits[0].currentCell);
+                    tempPath = FindMovementPath(routeStart, t.baseUnits[0].currentCell);
                     break;
             }
-            float cost = planet.GetPathLength(tempPath);
+            float cost = (haul != null ? haul.seconds : GetTravelSeconds(tempPath)) + landingSeconds;
             //Debug.Log(cost + " " + Time.time);
             if (cost >= tempCost || cost == float.MaxValue) continue;
 
-            if (TaskManager.instance.taskToCreatureTaskNodes[t].Count > 0)
-            {
-                //Debug.Log(cost + " " + TaskManager.instance.taskToCreatureTaskNodes[t][0].cost + " " + currentCell.angleIdx);
-                if (cost >= TaskManager.instance.taskToCreatureTaskNodes[t][0].cost) continue;
-                tempCreature = TaskManager.instance.taskToCreatureTaskNodes[t][0].creature;
-                //continue;
-            }
-
-            UnbindReservedItem();
-
+            if (incumbent != null && cost >= incumbent.cost) continue;
             tempCost = cost;
-
-            if (tempTask.taskType == TaskType.None) tempTask = t;
-            else if (priorityTaskTypes.Contains(t.taskType) && !priorityTaskTypes.Contains(tempTask.taskType)) tempTask = t;
-            else
-            {
-                tempTask = t;
-            }
-            if (tempPunchStoneDirection != Vector2.zero) punchStoneDirection = tempPunchStoneDirection;
-
+            tempTask = t;
+            tempCreature = incumbent?.creature;
+            bestHaul = haul;
+            bestPunchDirection = tempPunchStoneDirection;
         }
-        //if (tempTask != null) Debug.Log(tempTask.taskType.ToString() + " " + Time.time);
-        if (tempCreature != null && tempTask.taskType != TaskType.None && TaskManager.instance.taskToCreatureTaskNodes[tempTask].Count > 0 && tempCreature != TaskManager.instance.taskToCreatureTaskNodes[tempTask][0].creature) tempCreature = null;
-        if (tempCreature != null) tempCreature.UnbindReservedItem();
-        if (tempCost != float.MaxValue) SetTask(tempTask, tempCost);
+        if (tempTask.taskType == TaskType.None) return;
+        if (tempCreature != null) tempCreature.CancelTaskWithoutFindTask();
+        UnbindReservedItem();
+        punchStoneDirection = bestPunchDirection;
+        SetTask(tempTask, tempCost, bestHaul);
+    }
 
-        if (tempCreature != null) tempCreature.CancelTask();
+    private bool IsSharedTask(Task candidate)
+    {
+        return candidate.isHaul || (candidate.taskType != TaskType.MoveItem && TaskManager.instance.sharedTaskTypes.Contains(candidate.taskType));
+    }
 
+    private HaulPlan FindHaulPlan(Task candidate, Cell start, List<CreatureTaskNode> assigned)
+    {
+        BaseUnit destination = candidate.baseUnits[0];
+        PlacedObject blueprint = destination as PlacedObject;
+        WarehouseModule warehouse = destination.GetComponent<WarehouseModule>();
+        BillModule bill = warehouse != null ? warehouse.GetComponent<BillModule>() : null;
+        Dictionary<ItemType, int> incoming = new Dictionary<ItemType, int>();
+        int incomingCount = 0;
+        foreach (CreatureTaskNode assignment in assigned)
+        {
+            Item incomingItem = assignment.creature.reservedItem;
+            if (incomingItem == null || assignment.creature == this) continue;
+            incoming.TryGetValue(incomingItem.itemType, out int count);
+            incoming[incomingItem.itemType] = count + 1;
+            incomingCount++;
+        }
+        if (warehouse != null && warehouse.storage + incomingCount >= warehouse.capacity) return null;
+
+        HaulPlan best = null;
+        Dictionary<Cell, float> costBySource = new Dictionary<Cell, float>();
+        foreach (Item item in planet.items)
+        {
+            if (item.reserver == null && !item.isInAir && !item.isPickedUp)
+                Consider(item.itemType, item.currentCell, item, null);
+        }
+        if (blueprint != null || bill != null)
+        {
+            foreach (WarehouseModule source in planet.warehouseModules)
+            {
+                if (source == warehouse || source.GetComponent<BillModule>() != null) continue;
+                foreach (var material in source.itemTypeToNumber)
+                {
+                    if (material.Value > 0) Consider(material.Key, source.baseUnit.currentCell, null, source);
+                }
+            }
+        }
+        return best;
+
+        void Consider(ItemType itemType, Cell pickup, Item item, WarehouseModule source)
+        {
+            incoming.TryGetValue(itemType, out int reservedCount);
+            if (pickup == null || GetHaulDemand(blueprint, warehouse, bill, itemType) <= reservedCount) return;
+
+            if (!costBySource.TryGetValue(pickup, out float seconds))
+            {
+                seconds = GetTravelSeconds(FindMovementPath(start, pickup));
+                if (!float.IsInfinity(seconds)) seconds += GetTravelSeconds(FindDeliveryPath(blueprint, destination, pickup));
+                costBySource.Add(pickup, seconds);
+            }
+            if (float.IsInfinity(seconds) || (best != null && seconds >= best.seconds)) return;
+            best = new HaulPlan { item = item, source = source, itemType = itemType, seconds = seconds };
+        }
+    }
+
+    private int GetHaulDemand(PlacedObject blueprint, WarehouseModule warehouse, BillModule bill, ItemType itemType)
+    {
+        if (blueprint != null) return blueprint.GetMissingMaterialCount(itemType);
+        if (warehouse == null || warehouse.IsFull()) return 0;
+        if (bill != null) return bill.missingItems.TryGetValue(itemType, out int count) ? count : 0;
+        bool accepts = warehouse.isAllItemTypesNeeded
+            ? !PoolManager.instance.weaponItemTypes.Contains(itemType)
+            : warehouse.neededItemTypes.Contains(itemType);
+        return accepts ? warehouse.capacity - warehouse.storage : 0;
+    }
+
+    private List<Cell> FindDeliveryPath(PlacedObject blueprint, BaseUnit destination, Cell from)
+    {
+        return blueprint != null
+            ? blueprint.FindConstructionPath(from, out _, FindFastestPath)
+            : FindMovementPath(from, destination.currentCell);
+    }
+
+    private void ContinueHaul()
+    {
+        Item item = reservedItem;
+        BaseUnit destination = task.baseUnits[0];
+        PlacedObject blueprint = destination as PlacedObject;
+        WarehouseModule warehouse = destination.GetComponent<WarehouseModule>();
+        BillModule bill = warehouse != null ? warehouse.GetComponent<BillModule>() : null;
+        if (item == null || GetHaulDemand(blueprint, warehouse, bill, item.itemType) <= 0)
+        {
+            CancelTaskWithoutFindTask();
+            return;
+        }
+
+        if (!item.isPickedUp)
+        {
+            if (reservedWarehouseModule == null && item.isInAir)
+            {
+                CancelTaskWithoutFindTask();
+                return;
+            }
+            if (item.currentCell != currentCell)
+            {
+                SetTargetCell(item.currentCell);
+                return;
+            }
+            List<Cell> deliveryPath = FindDeliveryPath(blueprint, destination, currentCell);
+            if (deliveryPath == null)
+            {
+                CancelTaskWithoutFindTask();
+                return;
+            }
+            PickUpItem(item);
+            if (reservedWarehouseModule != null)
+            {
+                reservedWarehouseModule.RemoveItem(item.itemType);
+                reservedWarehouseModule = null;
+            }
+            SetPath(deliveryPath);
+            return;
+        }
+
+        reservedItem = null;
+        item.reserver = null;
+        if (blueprint != null) blueprint.AddItem(item);
+        else
+        {
+            ItemType itemType = item.itemType;
+            item.DestoryBaseUnit();
+            warehouse.AddItem(itemType);
+        }
+        CancelTaskWithoutFindTask();
+    }
+
+    private float GetTravelSeconds(List<Cell> route)
+    {
+        if (route == null || route.Count == 0) return float.PositiveInfinity;
+        float seconds = 0f;
+        for (int i = 1; i < route.Count; i++)
+            seconds += GetMovementStepSeconds(route[i - 1], route[i]);
+        return seconds;
     }
     public void CancelTask()
     {
         CancelTaskWithoutFindTask();
-        //SetTargetCell(currentCell);
-        FindTask();
+        TaskManager.instance.RequestTaskSearch();
     }
     public void CancelTaskWithoutFindTask()
     {
+        if (task.taskType != TaskType.None) TaskManager.instance.RequestTaskSearch();
         isSettingTask = false;
         UnbindReservedItem();
         if (task.taskType != TaskType.None) Debug.Log("Cancel" + " " + task.taskType + " " + Time.time);
         if (task.taskType != TaskType.None && TaskManager.instance.taskToCreatureTaskNodes.Keys.Contains(task)) for (int i = 0; i < TaskManager.instance.taskToCreatureTaskNodes[task].Count; i++) if (TaskManager.instance.taskToCreatureTaskNodes[task][i].creature == this) TaskManager.instance.taskToCreatureTaskNodes[task].RemoveAt(i);
         task = new Task(TaskType.None, new BaseUnit[0]);
-        ChangeCreatureState(CreatureState.Idle);
+        taskPendingLanding = false;
+        if (creatureState == CreatureState.Air) path.Clear();
+        else ChangeCreatureState(CreatureState.Idle);
 
     }
     public void UnbindReservedItem()
     {
         if (reservedItem == null) return;
-        //Debug.Log(Time.time);
-        if (reservedWarehouseModule != null)
-        {
-            if (!reservedWarehouseModule.itemTypeToNumber.ContainsKey(reservedItem.itemType)) reservedWarehouseModule.itemTypeToNumber[reservedItem.itemType] = 0;
-            reservedWarehouseModule.itemTypeToNumber[reservedItem.itemType]++;
-            reservedItem.reserver = null;
-            reservedItem.DestoryBaseUnit();
-        }
-        else if (reservedItem != null)
-        {
-            reservedItem.ResetItem();
-            //reservedItem.reserver = null;
-            reservedItem = null;
-        }
-    }
-    public List<Cell> PathToClosetItem(List<ItemType> itemTypes, List<WarehouseModule> warehouseModules, out Item itm, out WarehouseModule wh)
-    {
-        List<Cell> result = null;
-        float minCost = float.MaxValue;
-        itm = null;
-        wh = null;
-        foreach (Item item in planet.items)
-        {
-            if (itemTypes.Contains(item.itemType) && item.reserver == null && !item.isInAir)
-            {
-                List<Cell> tempPath = planet.FindPath(currentCell, item.currentCell);
-                //List<Cell> tempPath = planet.FindPathWithMaxDistance(currentCell, item.currentCell, minCost);
-                //Debug.Log(Time.time + " " + planet.GetPathLength(tempPath) + " " + minCost + " " + planet.items.Count);
-                //Debug.Log(item.itemType);
-                //List<Cell> tempPath = planet.FindPathWithMaxDistance(currentCell, it.currentCell, minCost);
-                if (tempPath != null)
-                {
-                    float cost = planet.GetPathLength(tempPath);
-                    if (cost < minCost)
-                    {
-                        result = tempPath;
-                        itm = item;
-                        minCost = cost;
-                    }
-                }
-            }
-        }
+        Item item = reservedItem;
+        WarehouseModule warehouse = reservedWarehouseModule;
+        reservedItem = null;
+        reservedWarehouseModule = null;
+        TaskManager.instance.RequestTaskSearch();
 
-        foreach (WarehouseModule warehouseModule in planet.warehouseModules)
+        if (warehouse != null)
         {
-            if (warehouseModules.Contains(warehouseModule) && warehouseModule.IsItemAvailable(itemTypes))
-            {
-                //List<Cell> tempPath = planet.FindPathWithMaxDistance(currentCell, warehouseModule.baseUnit.currentCell, minCost);
-                List<Cell> tempPath = planet.FindPath(currentCell, warehouseModule.baseUnit.currentCell);
-                if (tempPath != null)
-                {
-                    float cost = planet.GetPathLength(tempPath);
-                    if (cost < minCost)
-                    {
-                        result = tempPath;
-                        wh = warehouseModule;
-                        minCost = cost;
-                    }
-                }
-            }
+            warehouse.itemTypeToNumber.TryGetValue(item.itemType, out int count);
+            warehouse.itemTypeToNumber[item.itemType] = count + 1;
+            item.reserver = null;
+            item.DestoryBaseUnit();
         }
-        if (wh != null) itm = wh.ReserveItem(itemTypes.GetIntersection(wh.itemTypeToNumber.Keys)[0]);
-        return result;
-    }
-    public List<Cell> PathToClosetItem(List<ItemType> itemTypes, out Item itm)
-    {
-        List<Cell> result = null;
-        float minCost = float.MaxValue;
-        itm = null;
-        foreach (Item item in planet.items)
+        else
         {
-            if (itemTypes.Contains(item.itemType) && item.reserver == null && !item.isInAir)
-            {
-                List<Cell> tempPath = planet.FindPath(currentCell, item.currentCell);
-                //List<Cell> tempPath = planet.FindPathWithMaxDistance(currentCell, item.currentCell, minCost);
-                //Debug.Log(Time.time + " " + planet.GetPathLength(tempPath) + " " + minCost + " " + planet.items.Count);
-                //Debug.Log(item.itemType);
-                //List<Cell> tempPath = planet.FindPathWithMaxDistance(currentCell, it.currentCell, minCost);
-                if (tempPath != null)
-                {
-                    float cost = planet.GetPathLength(tempPath);
-                    if (cost < minCost)
-                    {
-                        result = tempPath;
-                        itm = item;
-                        minCost = cost;
-                    }
-                }
-            }
+            bool dropItem = item.isPickedUp && item.gameObject.activeInHierarchy;
+            item.ResetItem();
+            Cell dropCell = currentCell ?? lastCurrentCell;
+            if (dropItem && dropCell != null) item.PlaceInCell(dropCell);
         }
-
-        return result;
-    }
-    public List<Cell> PathToClosetItem(out Item itm)
-    {
-        List<Cell> result = null;
-        float minCost = float.MaxValue;
-        itm = null;
-        foreach (Item it in planet.items)
-        {
-            if (it.reserver == null && !it.isInAir)
-            {
-                List<Cell> tempPath = planet.FindPath(currentCell, it.currentCell);
-                //List<Cell> tempPath = planet.FindPathWithMaxDistance(currentCell, it.currentCell, minCost);
-                if (tempPath != null)
-                {
-                    float cost = planet.GetPathLength(tempPath);
-                    if (cost < minCost)
-                    {
-                        result = tempPath;
-                        itm = it;
-                        minCost = cost;
-                    }
-                }
-            }
-        }
-        return result;
     }
     public void ArmWeapon(ItemType itemType)
     {

@@ -83,7 +83,7 @@ public class Water
                 waterSlider.transform.SetParent(cell.planet.waterModule.transform);
                 waterSlider.transform.position = cell.position;
                 waterSlider.transform.rotation = cell.rotation;
-                waterSlider.transform.localScale = Vector3.one * (1 + (cell.radiusIdx - cell.planet.surfaceRadius) * cell.planet.cellSizeCorrection);
+                waterSlider.transform.localScale = Vector3.one * cell.planet.CellScale(cell.radiusIdx);
                 waterSlider.fillRect.layer = LayerMask.NameToLayer(cell.layerIdx.ToString());
 
                 waterSlider.SetValue(waterAmount);

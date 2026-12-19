@@ -93,7 +93,7 @@ PrefabInstance:
       objectReference: {fileID: 5653620267274294673, guid: dcadd7ae94964884dac1fba04d69a483, type: 3}
     - target: {fileID: 5338598238869742911, guid: c7dc54cd71cda0d4ab3ebf753932379f, type: 3}
       propertyPath: baseUnitInfo.baseUnitName
-      value: 
+      value: Research Bench (building)
       objectReference: {fileID: 0}
     - target: {fileID: 5338598238869742911, guid: c7dc54cd71cda0d4ab3ebf753932379f, type: 3}
       propertyPath: clickRectangles.Array.size

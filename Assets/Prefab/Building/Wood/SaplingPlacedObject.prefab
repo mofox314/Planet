@@ -127,5 +127,9 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: f20a13f22f6b4f34a90493fc4c7b6161, type: 3}
+    - target: {fileID: 5338598238869742911, guid: c7dc54cd71cda0d4ab3ebf753932379f, type: 3}
+      propertyPath: baseUnitInfo.baseUnitName
+      value: Sapling (building)
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c7dc54cd71cda0d4ab3ebf753932379f, type: 3}

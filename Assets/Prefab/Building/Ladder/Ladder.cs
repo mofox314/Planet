@@ -12,6 +12,7 @@ public class Ladder : MonoBehaviour
     {
         building = GetComponent<Building>();
         building.SetBuildingEvent.AddListener(SetBuilding);
+        building.OnDestoryEvent.AddListener(RemoveConnections);
     }
     // Start is called before the first frame update
     void Start()
@@ -25,7 +26,14 @@ public class Ladder : MonoBehaviour
 
     }
     public void SetBuilding()
-
+    {
+        UpdateConnections(true);
+    }
+    private void RemoveConnections()
+    {
+        UpdateConnections(false);
+    }
+    private void UpdateConnections(bool add)
     {
         foreach (Dot d in building.standDots)
         {
@@ -36,9 +44,18 @@ public class Ladder : MonoBehaviour
                 if (angleIdx < 0) angleIdx += temp;
                 if (angleIdx >= temp) angleIdx -= temp;
                 Cell processingCell = building.cell.planet.grid[radiusIdx, angleIdx, layerIdx];
-                processingCell.AddAboveNeighbour(climbSpeed);
                 Cell aboveCell = processingCell.neighbourCellNodes[0].cell;
-                aboveCell.AddBelowNeighbour(climbSpeed);
+                if (aboveCell == null) continue;
+                if (add)
+                {
+                    processingCell.AddAboveNeighbour(climbSpeed);
+                    aboveCell.AddBelowNeighbour(climbSpeed);
+                }
+                else
+                {
+                    processingCell.RemoveAboveNeighbour(climbSpeed);
+                    aboveCell.RemoveBelowNeighbour(climbSpeed);
+                }
             }
         }
 

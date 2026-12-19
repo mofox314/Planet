@@ -22,6 +22,9 @@ public class RestPoint : MonoBehaviour
     public void OnDestoryFunction()
     {
         building.planet.restPoints.Remove(this);
+        foreach (Creature creature in new List<Creature>(creatures))
+            if (creature != null && creature.restPoint == this) creature.EndSleep();
+        creatures.Clear();
     }
     public bool IsAvailable()
     {

@@ -71,7 +71,7 @@ SpriteRenderer:
   m_SortingLayerID: -2119420465
   m_SortingLayer: 2
   m_SortingOrder: 32767
-  m_Sprite: {fileID: 21300000, guid: 4f23f18014c119148a179ff118d7dbeb, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 5ceb90c6dbd965a49b30d68ba0e74ef2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -240,12 +240,11 @@ MonoBehaviour:
     m_values: 
   requiredItemTypes: 
   buildingPrefab: {fileID: 8089100300959023357, guid: 66749ff24cd5b7e46891185419ac5309, type: 3}
+  demolishMaterial: {fileID: 2100000, guid: 7ef0144d0b70fd540b18d2bdd6689f62, type: 2}
   task:
     taskType: 0
     baseUnits: []
-  totalItemNumber: 0
   itemNumber: 0
-  totalBuildingProgress: 0
   buildingProgress: 0
   spriteRenderer: {fileID: 6408165377007441128}
   buildTip: {fileID: 4426656909340305879}

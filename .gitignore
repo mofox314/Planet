@@ -1,0 +1,19 @@
+# Unity caches and local editor state
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/UIElementsSchema/
+/MemoryCaptures/
+/Recordings/
+
+# Unity build output
+/Build/
+/Builds/
+
+# Generated IDE projects and caches
+/.vs/
+/obj/
+/*.csproj
+/*.sln
+/*.slnx

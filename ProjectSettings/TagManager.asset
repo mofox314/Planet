@@ -17,8 +17,8 @@ TagManager:
   - 
   - 0
   - 1
-  - 
-  - 
+  - Space
+  - PlanetCore
   - 
   - 
   - 
@@ -46,4 +46,7 @@ TagManager:
     locked: 0
   - name: UI
     uniqueID: 2175546831
+    locked: 0
+  - name: PlanetCore
+    uniqueID: 1851909613
     locked: 0

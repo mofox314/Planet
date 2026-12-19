@@ -56,13 +56,17 @@ public class BillModule : MonoBehaviour
     }
     public void Craft(float p)
     {
+        Cell source = baseUnit.currentCell;
+        if (source == null) return;
+
         BillInfo billInfo = billInfos[0];
         billInfo.Craft(p);
         if (true)//billInfo.craftProcess >= 3)
         {
-            Item item = PoolManager.instance.InstantiateItem(billInfo.itemRecipe.itemType);
-            item.transform.position = spawnItemPos.position;
-            item.ChangeLayer(item.gameObject, gameObject.layer);
+            Vector3 spawnPosition = spawnItemPos.position;
+            spawnPosition.z = source.position.z;
+            Cell spawnCell = source.planet.PosToCell(spawnPosition) ?? source;
+            PoolManager.instance.SpawnItem(billInfo.itemRecipe.itemType, spawnCell);
 
             warehouseModule.RemoveItemsDirectly(new Dictionary<ItemType, int>(billInfo.itemRecipe.itemTypeToNumberDictionary));
             MouseManager.instance.billInfoPanel.RefreshShownValue();

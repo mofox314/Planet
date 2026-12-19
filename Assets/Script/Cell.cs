@@ -106,7 +106,7 @@ public class Cell
         for (int i = 0; i < 2; i++)
         {
             int li = layerIdx + ld[i];
-            if (li < 0 || li > 1)
+            if (li < 0 || li >= planet.LayerCount)
             {
                 //Debug.Log("yes");
                 neighbourCellNodes[i + 4] = new NeighbourCellNode(null);
@@ -118,7 +118,7 @@ public class Cell
         for (int i = 0; i < 8; i++)
         {
             int ri = radiusIdx + rd2[i], ai = angleIdx + ad2[i], li = layerIdx + ld2[i];
-            if (ri >= planet.outerRadius || ri < planet.innerRadius || li < 0 || li >= 2)
+            if (ri >= planet.outerRadius || ri < planet.innerRadius || li < 0 || li >= planet.LayerCount)
             {
                 diagonalNeighbourCellNodes[i] = new NeighbourCellNode(null);
                 continue;
@@ -138,7 +138,7 @@ public class Cell
         for (int i = 0; i < 6; i++)
         {
             NeighbourCellNode node = neighbourCellNodes[i];
-            if (node.cell != null && node.number > 0 && node.cell.neighbourCellNodes[1].cell.canStand && (node.cell.building == null || !node.cell.building.isBlock) ) temp.Add(node.cell);
+            if (node.cell != null && node.number > 0 && node.cell.neighbourCellNodes[1].cell?.canStand == true && (node.cell.building == null || !node.cell.building.isBlock)) temp.Add(node.cell);
         }
         //Debug.Log(angleIdx + " " + radiusIdx + " " + layerIdx + " " + "general");
         for (int i = 2; i < 6; i++)
@@ -158,8 +158,7 @@ public class Cell
             if (node.cell != null)
             {
                 NeighbourCellNode node2 = node.cell.neighbourCellNodes[1];
-                NeighbourCellNode node3 = node2.cell.neighbourCellNodes[1];
-                if (node3.cell != null && node3.cell.canStand)
+                if (node2.cell != null && node2.cell.neighbourCellNodes[1].cell?.canStand == true)
                 {
                     if (node2.cell != null && (node2.cell.building == null || !node2.cell.building.isBlock) && !node2.cell.canStand
                         && node.cell != null && (node.cell.building == null || !node.cell.building.isBlock)) temp.Add(node2.cell);

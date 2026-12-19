@@ -19,6 +19,7 @@ public class Garden : MonoBehaviour
     {
         warehouseModule.SetNeededItemTypes(new List<ItemType>() { ItemType.Wood });
         warehouseModule.AddItemEvent.AddListener(OnWarehouseAddItem);
+        building.OnDestoryEvent.AddListener(OnDestoryFunction);
 
         Cell cell = building.cell;
         foreach (Dot d in building.dots)
@@ -67,5 +68,13 @@ public class Garden : MonoBehaviour
         Plant(availableCells[cellIdx]);
 
         if (availableCells.Count == 0) warehouseModule.SetNeededItemTypes(new List<ItemType>());
+    }
+    private void OnDestoryFunction()
+    {
+        warehouseModule.AddItemEvent.RemoveListener(OnWarehouseAddItem);
+        foreach (Sapling sapling in saplings)
+            if (sapling != null) sapling.OnGrowEvent.RemoveListener(OnSaplingGrow);
+        foreach (Wood wood in woods)
+            if (wood != null) wood.OnCuttedDownEvent.RemoveListener(OnTreeCuttedDown);
     }
 }

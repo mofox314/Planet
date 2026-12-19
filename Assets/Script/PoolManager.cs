@@ -105,6 +105,14 @@ public class PoolManager : MonoBehaviour
         item.ResetItem();
         return item;
     }
+
+    public Item SpawnItem(ItemType itemType, Cell cell)
+    {
+        if (cell == null) return null;
+        Item item = InstantiateItem(itemType);
+        item.PlaceInCell(cell);
+        return item;
+    }
 }
 
 

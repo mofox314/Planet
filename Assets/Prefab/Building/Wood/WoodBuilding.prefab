@@ -405,8 +405,6 @@ MonoBehaviour:
   sliderTickMarkPrefab: {fileID: 0}
   minWoodItemNumber: 2
   maxWoodItemNumber: 4
-  spawnItemWidthRange: 0.69
-  spawnItemHeightRange: 0.43
   destoryEffectPrefab: {fileID: 5578573651111474607, guid: 121b4028cf912f748b304d257241cadf, type: 3}
   destoryEffectPos: {fileID: 2800336543522092663}
   OnCuttedDownEvent:

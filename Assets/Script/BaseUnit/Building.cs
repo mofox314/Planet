@@ -10,7 +10,7 @@ public enum BuildingType
     Ladder,
     Campfire,
 }
-public class Building : BaseUnit
+public class Building : Demolishable
 {
     [Header("Building")]
     public BuildingType buildingType;
@@ -23,6 +23,15 @@ public class Building : BaseUnit
     public bool isBlock = false;
 
     public bool isStackable = false;
+
+    protected override Cell demolitionCell => cell;
+
+    public void SetConstructionMaterials(ItemTypeToNumberDictionary materials, Material demolishMaterial)
+    {
+        if (constructionMaterials != null) return;
+        SetDemolitionMaterials(materials);
+        EnableDemolition(demolishMaterial, GetComponentsInChildren<SpriteRenderer>(true));
+    }
     public virtual void SetBuilding(Cell c)
     {
         cell = c;
@@ -57,7 +66,7 @@ public class Building : BaseUnit
 
         QtreeManager.instance.AddStillBaseunit(this);
 
-        transform.localScale = Vector3.one * (1.008f + (cell.radiusIdx - planet.surfaceRadius) * planet.cellSizeCorrection) + new Vector3(1, 0) * (planet.surfaceRadius - cell.radiusIdx) / 300f;
+        transform.localScale = Vector3.one * (planet.CellScale(cell.radiusIdx) + 0.008f) + new Vector3(1, 0) * (planet.surfaceRadius - cell.radiusIdx) / 300f;
     }
     public override void DestoryBaseUnit()
     {
@@ -87,7 +96,7 @@ public class Building : BaseUnit
                 processingCell.AddStandNumber(-1);
             }
         }
-        base.DestoryBaseUnit();
+        OnlyDestory();
     }
     public void ClearState()
     {
@@ -119,6 +128,15 @@ public class Building : BaseUnit
     }
     public void OnlyDestory()
     {
+        TaskManager taskManager = TaskManager.instance;
+        if (taskManager != null)
+        {
+            StopDemolition();
+            List<Task> buildingTasks = taskManager.tasks.FindAll(task => task.baseUnits.Length > 0 && task.baseUnits[0] == this);
+            foreach (Task task in buildingTasks) taskManager.RemoveTaskWithoutCreatureFindTask(task);
+            taskManager.RequestTaskSearch();
+        }
+        if (QtreeManager.instance != null) QtreeManager.instance.stillBaseUnits.Remove(this);
         base.DestoryBaseUnit();
     }
 }

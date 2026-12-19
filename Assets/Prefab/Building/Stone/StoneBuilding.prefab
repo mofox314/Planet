@@ -418,5 +418,3 @@ MonoBehaviour:
   sliderTickMarkPrefab: {fileID: 0}
   minStoneItemNumber: 2
   maxStoneItemNumber: 3
-  spawnItemHeight: 0.76
-  spawnItemRange: 0.87

@@ -11,6 +11,7 @@ Shader "Custom/Building"
 
         _FillAmount ("Fill Amount", Range(0,1)) = 1.0
         _UnfilledAlpha ("Unfilled Alpha", Range(0,1)) = 0.35
+        [PerRendererData] _DemolishAmount ("Demolish Amount", Range(0,1)) = 0
     }
 
     SubShader
@@ -34,6 +35,7 @@ Shader "Custom/Building"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma target 3.0
             #pragma multi_compile _ PIXELSNAP_ON
             #include "UnityCG.cginc"
 
@@ -59,6 +61,7 @@ Shader "Custom/Building"
             fixed4 _OutlineColor;
             float _FillAmount;
             float _UnfilledAlpha;
+            float _DemolishAmount;
 
             float2 ComputeContentBoundsY()
             {
@@ -146,7 +149,7 @@ Shader "Custom/Building"
                 if (isOpaque > 0.5 && needOutline > 0.5)
                 {
                     fixed4 outline = _OutlineColor;
-                    outline.a *= _Color.a;
+                    outline.a *= IN.color.a;
                     return outline;
                 }
 
@@ -161,7 +164,7 @@ Shader "Custom/Building"
                 fixed4 col = centerCol * IN.color;
 
                 // 未填充区域：保留原色，只降低透明度
-                if (fillY > _FillAmount)
+                if (fillY > min(_FillAmount, 1.0 - _DemolishAmount))
                     col.a *= _UnfilledAlpha;
 
                 return col;

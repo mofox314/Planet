@@ -13,6 +13,7 @@ public enum TaskType
     MoveItem,
     Craft,
     Research,
+    Demolish,
 }
 public class CreatureTaskNode
 {
@@ -30,6 +31,7 @@ public class Task
 {
     public TaskType taskType;
     public BaseUnit[] baseUnits;
+    public bool isHaul => taskType == TaskType.MoveItem && baseUnits.Length > 0 && !(baseUnits[0] is Item);
 
     public Task(TaskType taskType, BaseUnit[] baseUnits)
     {
@@ -72,14 +74,8 @@ public class TaskManager : MonoBehaviour
     public void AddTask(Task t)
     {
         if (t == null) return;
-        tasks.Add(t);
-        taskToCreatureTaskNodes[t] = new List<CreatureTaskNode>();
-        foreach (Creature creature in creatures)
-        {
-            creature.FindTask();
-        }
-        // isCreatureFindTaskFrame = true;
-
+        AddTaskWithoutCreatureFindTask(t);
+        RequestTaskSearch();
     }
     public void AddTaskWithoutCreatureFindTask(Task t)
     {
@@ -90,13 +86,8 @@ public class TaskManager : MonoBehaviour
     public void RemoveTask(Task t)
     {
         if (t == null || !tasks.Contains(t)) return;
-        tasks.Remove(t);
-
-        for (int i = 0; i < taskToCreatureTaskNodes[t].Count; i++)
-        {
-            taskToCreatureTaskNodes[t][i].creature.CancelTask();
-        }
-        taskToCreatureTaskNodes.Remove(t);
+        RemoveTaskWithoutCreatureFindTask(t);
+        RequestTaskSearch();
     }
     public void RemoveTaskWithoutCancelCreatureTask(Task t)
     {
@@ -108,23 +99,22 @@ public class TaskManager : MonoBehaviour
     {
         if (t == null || !tasks.Contains(t)) return;
         tasks.Remove(t);
-        for (int i = 0; i < taskToCreatureTaskNodes[t].Count; i++)
-        {
-            taskToCreatureTaskNodes[t][i].creature.CancelTaskWithoutFindTask();
-        }
+        foreach (CreatureTaskNode node in taskToCreatureTaskNodes[t].ToArray()) node.creature.CancelTaskWithoutFindTask();
         taskToCreatureTaskNodes.Remove(t);
     }
+    public void RequestTaskSearch()
+    {
+        isCreatureFindTaskFrame = true;
+    }
+
     private void LateUpdate()
     {
+        if (!isCreatureFindTaskFrame) return;
 
-        if (isCreatureFindTaskFrame)
+        isCreatureFindTaskFrame = false;
+        foreach (Creature creature in creatures)
         {
-            foreach (Creature creature in creatures)
-            {
-                creature.FindTask();
-            }
-            isCreatureFindTaskFrame = false;
+            creature.FindTask();
         }
-
     }
 }

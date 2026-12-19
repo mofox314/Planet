@@ -56,13 +56,7 @@ public class Item : BaseUnit
     // Start is called before the first frame update
     public void Start()
     {
-        planet = MouseManager.instance.planets[0];
-
-        if (currentCell == null) return;
-        Cell belowCell = currentCell.neighbourCellNodes[1].cell;
-        isInAir = !(belowCell != null && belowCell.canStand && (currentCell.radiusIdx - 1f / 2f) * planet.cellHeight - Vector2.Distance(transform.position, planet.transform.position) >= -itemHeight / 2f);
-        isInAirLastFrame = isInAir;
-        if (!isInAir) HitGround();
+        if (!isPickedUp) isInAirLastFrame = true;
     }
 
     // Update is called once per frame
@@ -121,6 +115,15 @@ public class Item : BaseUnit
         reserver = null;
         transform.localScale = Vector3.one;
         transform.SetParent(null);
+    }
+
+    public void PlaceInCell(Cell cell)
+    {
+        planet = cell.planet;
+        transform.SetPositionAndRotation(cell.position, cell.rotation);
+        ChangeLayer(gameObject, LayerMask.NameToLayer(cell.layerIdx.ToString()));
+        isInAir = true;
+        isInAirLastFrame = true;
     }
 
     public override void OnDrawGizmos()

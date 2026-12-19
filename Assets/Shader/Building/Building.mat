@@ -41,12 +41,12 @@ Material:
     - _EdgeSoftness: 0.2
     - _EmissionStrength: 1
     - _EnableExternalAlpha: 0
-    - _FillAmount: 0.32
+    - _FillAmount: 1
     - _OutlineThickness: 0.01
     - _UnfilledAlpha: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _Flip: {r: 1, g: 1, b: 1, a: 1}
-    - _OutlineColor: {r: 0.21960786, g: 0.21960786, b: 0.21960786, a: 1}
+    - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
